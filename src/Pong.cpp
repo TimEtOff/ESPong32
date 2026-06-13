@@ -3,6 +3,7 @@
 
 #include "FeatherShieldPinouts.h"
 #include "Joystick.h"
+#include "Menu.h"
 
 #include <WString.h>
 #include <SPI.h>
@@ -11,8 +12,6 @@
 #include <Adafruit_SH110X.h>
 
 using namespace std;
-
-Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
 
 // OLED FeatherWing buttons map to different pins depending on board:
 #if defined(ESP8266)
@@ -44,8 +43,8 @@ Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
   #define BUTTON_C  5
 #endif
 
-#define CENTER_X 64
-#define CENTER_Y 32
+Menu menu("Menu test");
+Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
 
 void test() {
   Serial.println("Test");
@@ -76,12 +75,16 @@ void setup() {
   display.setTextSize(1);
   display.setTextColor(SH110X_WHITE);
   display.setCursor(0,0);
+  display.cp437();
 
+  menu.addOption("Test", test);
+  menu.addOption("Pairing", test);
 }
 
 void loop() {
-  display.clearDisplay();
+  menu.show(display);
+  /*display.clearDisplay();
   display.setCursor(0, 0);
   display.printf("%d %d %s\n", readJoystick(X_AXIS), readJoystick(Y_AXIS), isJoystickPressed() ? "true" : "false");
-  display.display();
+  display.display();*/
 }

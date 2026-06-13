@@ -4,6 +4,7 @@
 #include "FeatherShieldPinouts.h"
 #include "Joystick.h"
 #include "Menu.h"
+#include "Splashscreen.h"
 
 #include <WString.h>
 #include <SPI.h>
@@ -60,17 +61,16 @@ void setup() {
 
   Serial.println("OLED begun");
 
-  // Show image buffer on the display hardware.
-  // Since the buffer is intialized with an Adafruit splashscreen
-  // internally, this will display the splashscreen.
+  // Display Pong logo splashscreen
+  display.setRotation(1);
+  display.clearDisplay();
+  display.drawXBitmap(0, 0, Splashscreen_bits, Splashscreen_width, Splashscreen_height, SH110X_WHITE);
   display.display();
-  delay(1000);
+  delay(2500);
 
   // Clear the buffer.
   display.clearDisplay();
   display.display();
-
-  display.setRotation(1);
 
   display.setTextSize(1);
   display.setTextColor(SH110X_WHITE);

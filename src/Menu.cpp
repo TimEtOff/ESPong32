@@ -1,9 +1,9 @@
 
 #include "Menu.h"
 
-Menu::Menu(String title): title(title) {}
+Menu::Menu(Adafruit_SH110X &display, String title): display(display), title(title) {}
 
-void Menu::addOption(const String &displayName, void (*fct)()) {
+void Menu::addOption(const String &displayName, std::function<void()> fct) {
   options[displayName] = fct;
   keys.push_back(displayName);
 }
@@ -36,7 +36,7 @@ void Menu::handleInput() {
   }
 }
 
-void Menu::show(Adafruit_SH1107 &display) {
+void Menu::show() {
   if (keys.size() > 0 && selected == -1)
     selected = 0;
 

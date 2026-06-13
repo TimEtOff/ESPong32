@@ -3,6 +3,7 @@
 #define MENU_H
 
 #include <WString.h>
+#include <functional>
 #include <map>
 #include <vector>
 
@@ -26,23 +27,39 @@ class Menu
 {
 private:
   String title;
+  Adafruit_SH110X &display;
 
-  std::map<String, void (*)()> options;
+  std::map<String, std::function<void()>> options;
   vector<String> keys;
   int selected = -1;
 
-  int delayTime = 0;
-  bool pressed = false;
+  
 
 public:
-  Menu(String title = "");
 
-  void addOption(const String &displayName, void (*fct)());
+  static inline int delayTime = 0;
+  static inline bool pressed = false;
+  Menu(Adafruit_SH110X &display, String title = "");
+
+  // Static functions
+  void addOption(const String &displayName, std::function<void()> fct);
+
+  // For member functions
+  template <typename T>
+  void addOption(const String &displayName, void (T::*method)(), T *instance) {
+    addOption(displayName, [instance, method]() { (instance->*method)(); });
+  }
+
+  template <typename T>
+  void addOption(const String &displayName, void (T::*method)() const, const T *instance) {
+    addOption(displayName, [instance, method]() { (instance->*method)(); });
+  }
+
   void call(const String &displayName);
   void call();
 
   void handleInput();
-  void show(Adafruit_SH1107 &display);
+  void show();
 };
 
 #endif

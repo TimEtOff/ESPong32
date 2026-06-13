@@ -5,6 +5,7 @@
 #include "Joystick.h"
 #include "Menu.h"
 #include "Splashscreen.h"
+#include "Network.h"
 
 #include <WString.h>
 #include <SPI.h>
@@ -44,11 +45,16 @@ using namespace std;
   #define BUTTON_C  5
 #endif
 
-Menu menu("Menu test");
 Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
+Menu menu(display, "Menu test");
+Network network(display);
 
 void test() {
   Serial.println("Test");
+}
+
+void pairFct() {
+  network.state = MAIN_MENU;
 }
 
 void setup() {
@@ -78,11 +84,14 @@ void setup() {
   display.cp437();
 
   menu.addOption("Test", test);
-  menu.addOption("Pairing", test);
+  menu.addOption("Pairing", pairFct);
 }
 
 void loop() {
-  menu.show(display);
+  if (network.state != OFF)
+    network.networkLoop();
+  else
+    menu.show();
   /*display.clearDisplay();
   display.setCursor(0, 0);
   display.printf("%d %d %s\n", readJoystick(X_AXIS), readJoystick(Y_AXIS), isJoystickPressed() ? "true" : "false");

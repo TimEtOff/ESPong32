@@ -1,15 +1,83 @@
 
 #include "Menu.h"
 
-Menu::Menu(Adafruit_SH110X &display, String title): display(display), title(title) {}
+Menu::Menu(Adafruit_SH110X &display, const String &title) : Menu(display, new String(title)) {}
 
-void Menu::addOption(const String &displayName, std::function<void()> fct) {
+Menu::Menu(Adafruit_SH110X &display, String *title) : display(display), title(title) {}
+
+Menu::Menu(Menu &og): display(og.display), title(new String(*og.title))
+{
+  for (size_t i = 0; i < og.keys.size(); i++) {
+    String *key = new String(*og.keys[i]);
+    keys.push_back(key);
+    options[key] = og.options[og.keys[i]];
+  }
+}
+
+Menu &Menu::operator=(Menu &og)
+{
+  this->display = og.display;
+  this->title = new String(*og.title);
+
+  for (size_t i = 0; i < keys.size(); i++)
+    delete keys[i];
+  this->options.clear();
+  this->keys.clear();
+
+  for (size_t i = 0; i < og.keys.size(); i++) {
+    String *key = new String(*og.keys[i]);
+    keys.push_back(key);
+    options[key] = og.options[og.keys[i]];
+  }
+
+  return *this;
+}
+
+Menu::~Menu()
+{
+  delete title;
+  for (size_t i = 0; i < keys.size(); i++)
+    delete keys[i];
+}
+
+void Menu::addOption(String *displayName, std::function<void()> fct) {
   options[displayName] = fct;
   keys.push_back(displayName);
 }
 
-void Menu::call(const String &displayName) {
-  options[displayName]();
+void Menu::addOption(const String &displayName, std::function<void()> fct) {
+  addOption(new String(displayName), fct);
+}
+
+int Menu::getSelected() const
+{
+    return this->selected;
+}
+
+void Menu::setSelected(int n)
+{
+  if (n < keys.size() && n >= 0)
+  this->selected = n;
+}
+
+void Menu::reset()
+{
+  setSelected(0);
+}
+
+void Menu::call(const String &displayName)
+{
+  for (size_t i = 0; i < keys.size(); i++) {
+    if (*keys[i] == displayName) {
+      call(keys[i]);
+      return;
+    }
+  }
+}
+
+void Menu::call(String *displayName)
+{
+    options[displayName]();
 }
 
 void Menu::call() {
@@ -52,9 +120,9 @@ void Menu::show() {
   // Menu title
   display.print(ULCORNER + HORBORDER);
   xindex = ULCORNER.length() + HORBORDER.length();
-  if (!title.isEmpty()) {
-    display.printf(" %s ", title);
-    xindex += title.length() + 2;
+  if (!title->isEmpty()) {
+    display.printf(" %s ", *title);
+    xindex += title->length() + 2;
   }
   for (; xindex < charNumber - 1; xindex++)
     display.print(HORBORDER);
@@ -72,10 +140,10 @@ void Menu::show() {
   // Options
   for (size_t i = 0; i < keys.size(); i++) {
     if (selected == i)
-      display.printf("%s \x1A %s", VERBORDER, keys[i]); // "→"
+      display.printf("%s \x1A %s", VERBORDER, *keys[i]); // "→"
     else
-      display.printf("%s   %s", VERBORDER, keys[i]);
-    xindex = VERBORDER.length() + keys[i].length() + 3;
+      display.printf("%s   %s", VERBORDER, *keys[i]);
+    xindex = VERBORDER.length() + keys[i]->length() + 3;
     for (; xindex < charNumber - 1; xindex++)
       display.print(" ");
     display.println(VERBORDER);

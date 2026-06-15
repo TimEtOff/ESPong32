@@ -3,26 +3,57 @@
 
 #include <Arduino.h>
 #include <WString.h>
+#include <BluetoothSerial.h>
 
 #include "Menu.h"
+
+#if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
+#error Bluetooth is not enabled! Please run `make menuconfig` to and enable it
+#endif
+
+#if !defined(CONFIG_BT_SPP_ENABLED)
+#error Serial Bluetooth not available or not enabled. It is only available for the ESP32 chip.
+#endif
+
+#define MASTERBT_NAME String("ESPong32-Master")
+#define SLAVEBT_NAME String("ESPong32-Slave")
 
 enum NetworkState {
     OFF,
     MAIN_MENU,
-    OWNER_PAIRING,
-    OWNER_PLAYING,
+    MASTER_PAIRING,
+    MASTER_MENU,
+    MASTER_PLAYING,
     SLAVE_PAIRING,
+    SLAVE_WAITING,
     SLAVE_PLAYING
 };
 
 class Network {
 private:
     Adafruit_SH110X &display;
+    BluetoothSerial SerialBT;
     Menu menu;
+    Menu pairingMenu;
+    Menu masterChoosingMenu;
+    Menu slaveWaitingMenu;
+
+    int waiting = 0;
+    String *pairingText = new String("Recherche");
+    String *waitingHostText = new String("L'h\x82""bergeur choisit");
+
+    esp_spp_sec_t sec_mask = ESP_SPP_SEC_NONE;  // or ESP_SPP_SEC_ENCRYPT|ESP_SPP_SEC_AUTHENTICATE to request pincode confirmation
+    esp_spp_role_t role = ESP_SPP_ROLE_SLAVE;   // or ESP_SPP_ROLE_MASTER
 
     void disable();
+    void backToMenu();
     void hostGame();
     void joinGame();
+    void foundMaster();
+    void foundSlave();
+
+    void findDevices();
+    void waitAnim(String *str);
 
 public:
     Network(Adafruit_SH110X &display);

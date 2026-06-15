@@ -3,30 +3,146 @@
 void Network::disable()
 {
     this->state = OFF;
+    menu.reset();
+}
+
+void Network::backToMenu()
+{
+    if (this->state = MASTER_PAIRING)
+        SerialBT.discoverAsyncStop();
+    if (!SerialBT.isClosed())
+        SerialBT.end();
+    Serial.println("Back to menu");
+    pairingMenu.reset();
+    masterChoosingMenu.reset();
+    slaveWaitingMenu.reset();
+    this->state = MAIN_MENU;
 }
 
 void Network::hostGame()
 {
-    this->state = OWNER_PAIRING;
+    this->state = MASTER_PAIRING;
+    role = ESP_SPP_ROLE_MASTER;
+    SerialBT.begin(MASTERBT_NAME, true);
+    Serial.println("Starting master discoverAsync...");
+    if (SerialBT.discoverAsync([](BTAdvertisedDevice *pDevice) {
+        //BTAdvertisedDeviceSet*set = reinterpret_cast<BTAdvertisedDeviceSet*>(pDevice);
+        //btDeviceList[pDevice->getAddress()] = * set;
+        Serial.printf(">>>>>>>>>>>Found a new device asynchronously: %s\n", pDevice->toString().c_str());
+    })) {} else {
+        Serial.println("Error on discoverAsync f.e. not working after a \"connect\"");
+    }
+    menu.reset();
 }
 
 void Network::joinGame()
 {
     this->state = SLAVE_PAIRING;
+    role = ESP_SPP_ROLE_SLAVE;
+    SerialBT.begin(SLAVEBT_NAME);
+    Serial.println("Started slave bluetooth");
+    menu.reset();
 }
 
-Network::Network(Adafruit_SH110X &display) : display(display), menu(display, String("Jouer r\x82seau"))
+void Network::foundSlave()
+{
+    this->state = MASTER_MENU;
+    SerialBT.discoverAsyncStop();
+    pairingMenu.reset();
+    masterChoosingMenu.reset();
+}
+
+void Network::foundMaster()
+{
+    this->state = SLAVE_WAITING;
+    pairingMenu.reset();
+    slaveWaitingMenu.reset();
+}
+
+void Network::findDevices()
+{
+    BTScanResults *btDeviceList = SerialBT.getScanResults();  // maybe accessing from different threads!
+    if (btDeviceList->getCount() > 0) {
+        BTAddress addr;
+        int channel = 0;
+        Serial.println("Found devices:");
+        for (int i = 0; i < btDeviceList->getCount(); i++) {
+            BTAdvertisedDevice *device = btDeviceList->getDevice(i);
+            Serial.printf(" ----- %s  %s %d\n", device->getAddress().toString().c_str(), device->getName().c_str(), device->getRSSI());
+            if (String(device->getName().c_str()) == SLAVEBT_NAME) {
+                std::map<int, std::string> channels = SerialBT.getChannels(device->getAddress());
+                Serial.printf("scanned for services, found %lu\n", (unsigned long)channels.size());
+                for (auto const &entry : channels) {
+                    Serial.printf("     channel %d (%s)\n", entry.first, entry.second.c_str());
+                }
+                if (channels.size() > 0) {
+                    addr = device->getAddress();
+                    channel = channels.begin()->first;
+                }
+            }
+        }
+        if (addr) {
+            Serial.printf("connecting to %s - %d\n", addr.toString().c_str(), channel);
+            SerialBT.connect(addr, channel, sec_mask, role);
+            this->state = MASTER_MENU;
+        }
+    }
+}
+
+void Network::waitAnim(String *str)
+{
+    for (int i = 0; i < waiting/10; i++)
+        *str += ".";
+    waiting++;
+    if (waiting >= 40)
+        waiting = 0;
+    delay(1);
+}
+
+Network::Network(Adafruit_SH110X &display) : display(display), menu(display, String("Jouer r\x82seau")),
+    pairingMenu(display, "Connexion"), masterChoosingMenu(display, "Choix du mode"), slaveWaitingMenu(display, "En attente")
 {
     menu.addOption("H\x82""berger", &Network::hostGame, this);
     menu.addOption("Rejoindre", &Network::joinGame, this);
     menu.addOption("Retour", &Network::disable, this);
+
+    pairingMenu.addOption(pairingText);
+    pairingMenu.addOption("Retour", &Network::backToMenu, this);
+    
+    masterChoosingMenu.addOption("Retour", &Network::backToMenu, this);
+
+    slaveWaitingMenu.addOption(waitingHostText);
+    slaveWaitingMenu.addOption("Retour", &Network::backToMenu, this);
 }
 
 void Network::networkLoop()
 {
-    if (state == MAIN_MENU) {
-        menu.show();
-    } else {
-        disable(); // Temp
+    switch (state) {
+        case MAIN_MENU:
+            menu.show();
+            break;
+        case MASTER_PAIRING:
+            *pairingText = "Recherche";
+            waitAnim(pairingText);
+            pairingMenu.show();
+            findDevices();
+            break;
+        case SLAVE_PAIRING:
+            *pairingText = "Recherche";
+            waitAnim(pairingText);
+            pairingMenu.show();
+            if (SerialBT.connected())
+                this->state = SLAVE_WAITING;
+            break;
+        case MASTER_MENU:
+            masterChoosingMenu.show();
+            break;
+        case SLAVE_WAITING:
+            *waitingHostText = "L'h\x82""bergeur choisit";
+            waitAnim(waitingHostText);
+            slaveWaitingMenu.show();
+            break;
+        default:
+            disable();
     }
 }

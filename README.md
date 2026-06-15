@@ -38,4 +38,33 @@ flowchart TB
     waitingHost --> masterMenu
 ```
 
+#### Logique réseau
+
+```mermaid
+sequenceDiagram
+    participant M@{ "type" : "collections" } as Master (Host)
+    participant S as Slave (Player)
+    loop While no player or returned
+        M->>S: Search if a player is available
+        S-->>+M: Connection
+        activate S
+    end
+
+    loop While connected
+    
+      note over M: Mode choice
+
+      loop While in game
+          S->>M: Gives its position (and objects usage)
+          M->>M: Calculate ball, scores and others position
+          M->>S: Sends positions
+          note over M, S: Displays its part of screen
+      end
+
+    end
+
+    deactivate M
+    deactivate S
+```
+
 #### [Gantt](./gantt.xlsx)

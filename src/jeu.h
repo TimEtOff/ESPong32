@@ -5,6 +5,7 @@
 
 #include "Joystick.h"
 #include "ball.h"
+#include "Paddle.h"
 
 using namespace std;
 
@@ -12,11 +13,11 @@ class Jeu
 {
 private:
     Adafruit_SH110X &display;
-    int16_t x1, y1, w, h;
-    Ball bale;
+    Paddle p1;
+    Ball ball;
     int balleperdu;
 public:
-    Jeu(Adafruit_SH110X &display);
+    Jeu(Adafruit_SH110X &display, bool openField = false);
     Jeu(Jeu &j);
     ~Jeu();
     void move();

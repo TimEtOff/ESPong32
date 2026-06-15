@@ -1,15 +1,13 @@
 #include "Joystick.h"
 #include "jeu.h"
 
-Jeu::Jeu(Adafruit_SH110X &display) : display(display), bale(display){
-    x1 = 5;
-    y1 = 2;
-    h = 18;
-    w = 4;
+// Note: p1 initialisation uses display.width() for y because at this time display is in the wron orientation
+Jeu::Jeu(Adafruit_SH110X &display, bool openField) : display(display), ball(display, openField), p1(display, 5, (display.width()/2) - 9) {
     balleperdu = 0;
+    ball.addPaddle(&p1);
 }
 
-Jeu::Jeu(Jeu &j) : display(j.display), bale(display) {
+Jeu::Jeu(Jeu &j) : display(j.display), ball(j.ball), p1(j.p1) {
     balleperdu = j.getballeperdu();
 }
 
@@ -18,23 +16,19 @@ Jeu::~Jeu(){
 
 void Jeu::move() {
     //mouvement du joueur
-    if(readJoystick(Y_AXIS) == UP && y1 > 0){
-        y1 -= 2;
-    }
-    if(readJoystick(Y_AXIS) == DOWN && y1 < display.height()-18){
-        y1 += 2;
-    }
+    p1.move();
 
     //mouvement de la balle
-    //bale.moveball();
+    ball.move();
 }
 
 void Jeu::show()
 {
     display.clearDisplay();
-    display.fillRect(x1, y1, w, h, SH110X_WHITE);
-    bale.showball();
+    p1.show();
+    ball.show();
     display.display();
+    delay(1);
 }
 
 int Jeu::getballeperdu(){
@@ -42,8 +36,8 @@ int Jeu::getballeperdu(){
 }
 
 void Jeu::calculeballeperdu(){
-    if(bale.getx()<= 3){
+    if(ball.getx() <= 0 - ball.getr()){
         balleperdu ++;
-        bale.ballreset();
+        ball.reset();
     }
 }

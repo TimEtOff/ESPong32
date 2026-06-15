@@ -47,6 +47,7 @@ void Network::joinGame()
 void Network::foundSlave()
 {
     this->state = MASTER_MENU;
+    Serial.println("Connected to a slave");
     SerialBT.discoverAsyncStop();
     pairingMenu.reset();
     masterChoosingMenu.reset();
@@ -55,6 +56,7 @@ void Network::foundSlave()
 void Network::foundMaster()
 {
     this->state = SLAVE_WAITING;
+    Serial.println("Connected to a master");
     pairingMenu.reset();
     slaveWaitingMenu.reset();
 }
@@ -84,7 +86,7 @@ void Network::findDevices()
         if (addr) {
             Serial.printf("connecting to %s - %d\n", addr.toString().c_str(), channel);
             SerialBT.connect(addr, channel, sec_mask, role);
-            this->state = MASTER_MENU;
+            foundSlave();
         }
     }
 }
@@ -134,15 +136,19 @@ void Network::networkLoop()
             waitAnim(pairingText);
             pairingMenu.show();
             if (SerialBT.connected())
-                this->state = SLAVE_WAITING;
+                foundMaster();
             break;
         case MASTER_MENU:
             masterChoosingMenu.show();
+            if (!SerialBT.connected())
+                backToMenu();
             break;
         case SLAVE_WAITING:
-            *waitingHostText = "L'h\x82""bergeur choisit";
+            *waitingHostText = "Choix";
             waitAnim(waitingHostText);
             slaveWaitingMenu.show();
+            if (!SerialBT.connected())
+                backToMenu();
             break;
         default:
             disable();

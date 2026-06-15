@@ -47,9 +47,9 @@ using namespace std;
 #endif
 
 Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
-Menu menu(display, "Main menu");
+Menu menu(display, "Accueil");
 Network network(display);
-Jeu partie(display);
+Jeu partie(display, false, true);
 bool sologame;
 
 void solo() {

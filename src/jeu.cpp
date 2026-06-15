@@ -1,17 +1,19 @@
 #include "Joystick.h"
 #include "jeu.h"
 
-// Note: p1 initialisation uses display.width() for y because at this time display is in the wron orientation
-Jeu::Jeu(Adafruit_SH110X &display, bool openField) : display(display), ball(display, openField), p1(display, 5, (display.width()/2) - 9) {
+Jeu::Jeu(Adafruit_SH110X &display, bool openField, bool exchanged): 
+    display(display), ball(display), openField(openField),
+    p1(display, 5, ((exchanged ? display.width() : display.height())/2) - 9),
+    upBorder(-50, -48, (exchanged ? display.height() : display.width()) * 2 + 100, 50),
+    downBorder(-50, (exchanged ? display.width() : display.height()), (exchanged ? display.height() : display.width()) * 2 + 100, 50),
+    rightBorder((exchanged ? display.height() : display.width()) + 1, 0, 50, (exchanged ? display.width() : display.height()))
+{
     balleperdu = 0;
-    ball.addPaddle(&p1);
-}
-
-Jeu::Jeu(Jeu &j) : display(j.display), ball(j.ball), p1(j.p1) {
-    balleperdu = j.getballeperdu();
-}
-
-Jeu::~Jeu(){
+    ball.addHitbox(&p1);
+    ball.addHitbox(&upBorder);
+    ball.addHitbox(&downBorder);
+    if (!openField)
+        ball.addHitbox(&rightBorder);
 }
 
 void Jeu::move() {

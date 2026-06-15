@@ -86,10 +86,10 @@ void Menu::call() {
 
 void Menu::handleInput() {
   if (delayTime <= 0) {
-    if (readJoystick(Y_AXIS) == UP && selected > 0) {
+    if (readJoystick(Y_AXIS) == JSUP && selected > 0) {
       selected--;
       delayTime += 5;
-    } else if (readJoystick(Y_AXIS) == DOWN && selected < keys.size() - 1) {
+    } else if (readJoystick(Y_AXIS) == JSDOWN && selected < keys.size() - 1) {
       selected++;
       delayTime += 5;
     } else if (isJoystickPressed() && !pressed) {

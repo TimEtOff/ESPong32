@@ -9,11 +9,11 @@
 #define Y_AXIS A3
 
 #define PRESSED 4
-#define LEFT 0
-#define CENTER 1
-#define RIGHT 2
-#define DOWN LEFT
-#define UP RIGHT
+#define JSLEFT 0
+#define JSCENTER 1
+#define JSRIGHT 2
+#define JSDOWN JSLEFT
+#define JSUP JSRIGHT
 
 void initJoystick();
 int readJoystick(int axis);

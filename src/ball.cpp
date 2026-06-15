@@ -1,26 +1,41 @@
 #include "ball.h"
 
-Ball::Ball(Adafruit_SH110X &display, bool openField) : display(display), openField(openField)
+Ball::Ball(Adafruit_SH110X &display) : display(display)
 {
     reset();
 }
 
-Ball::Ball(Ball &b) : display(b.display), openField(b.openField) {
+Ball::Ball(Ball &b) : display(b.display) {
     x = b.getx();
     y = b.gety();
     r = b.getr();
 }
 
-int Ball::getx(){
+double Ball::getx(){
     return x;
 }
 
-int Ball::gety(){
+void Ball::setx(double nx)
+{
+    x = nx;
+}
+
+double Ball::gety(){
     return y;
+}
+
+void Ball::sety(double ny)
+{
+    y = ny;
 }
 
 int Ball::getr(){
     return r;
+}
+
+void Ball::setr(int nr)
+{
+    r = nr;
 }
 
 int Ball::getDirection()
@@ -30,46 +45,44 @@ int Ball::getDirection()
 
 void Ball::changeDirection()
 {
-    bool touchPaddle = false;
-    for (Paddle *p : paddles) {
-        int ndir = p->inBounds(x, y, r + speed);
-        if (ndir >= 0 && !touchBorder && !touchPaddle) {
-            direction = - ((direction + ndir) % 360);
-            touchPaddle = true;
-            touchBorder = true;
-        } 
-    }
-
-    if (y - r - speed <= 0 || y + r + speed >= display.height()) {
-        if (!touchBorder)
-            direction = 360 - direction;
-        touchBorder = true;
-    } else if (!openField && x + r + speed >= display.width()) {
-        if (!touchBorder)
-            direction = 180 - direction;
-        touchBorder = true;
-    } else if (!touchPaddle) {
-        touchBorder = false;
+    for (Hitbox *h : hitboxes) {
+        h->collide(this);
     }
 }
 
 void Ball::setDirection(int dir)
 {
     direction = dir % 360;
+    if (direction == 90 || direction == 270)
+        direction++;
+}
+
+double Ball::getspeed()
+{
+    return speed;
+}
+
+void Ball::setspeed(double nspeed)
+{
+    speed = nspeed;
+}
+
+void Ball::calculateMovement(double *xp, double *yp) {
+    double tangle = direction * M_PI / 180;
+    *xp = x + speed * cos(tangle);
+    *yp = y + speed * -sin(tangle);
 }
 
 void Ball::move() {
     changeDirection();
 
-    double tangle = direction * M_PI / 180;
-    x += speed * cos(tangle);
-    y += speed * -sin(tangle);
+    calculateMovement(&x, &y);
 
     // Reset ball if noclipped
-    int gap = r*3;
+    /*int gap = r*5;
     if (x <= 0 - gap || x >= (openField ? display.width() * 2 : display.width()) + gap ||
         y <= 0 - gap || y >= display.height() + gap)
-        reset();
+        reset();*/
 }
 
 void Ball::show() {
@@ -87,7 +100,7 @@ void Ball::reset(){
         setDirection(285 + (rand() % (int)(360 - 285 + 1)));
 }
 
-void Ball::addPaddle(Paddle *p)
+void Ball::addHitbox(Hitbox *h)
 {
-    paddles.push_back(p);
+    hitboxes.push_back(h);
 }

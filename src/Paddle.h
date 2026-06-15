@@ -4,21 +4,21 @@
 #include <Adafruit_SH110X.h>
 
 #include "Joystick.h"
+#include "Hitbox.h"
 
 #define MAXBOUNCEANGLE 75
 
-class Paddle
+class Paddle: public Hitbox
 {
 private:
     Adafruit_SH110X &display;
+    bool left;
 public:
-    int x, y, w, h;
-
-    Paddle(Adafruit_SH110X &display, int x, int y, int w = 4, int h = 18);
+    Paddle(Adafruit_SH110X &display, int x, int y, int w = 4, int h = 18, bool left = true);
 
     void move();
     void show();
-    int inBounds(int bx, int by, int br);
+    virtual void collide(Ball *b);
 };
 
 #endif

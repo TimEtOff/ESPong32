@@ -5,29 +5,41 @@
 #include <vector>
 #include <Adafruit_SH110X.h>
 
-#include "Paddle.h"
+#include "Hitbox.h"
 
 using namespace std;
+
+class Hitbox; // Forward declaration or error
 
 class Ball
 {
 private:
     int r, direction;
     double x, y, speed;
-    bool openField;
-    bool touchBorder = false;
     Adafruit_SH110X &display;
-    vector<Paddle *> paddles;
+    vector<Hitbox *> hitboxes;
 public:
-    Ball(Adafruit_SH110X &display, bool openField);
+    Ball(Adafruit_SH110X &display);
     Ball(Ball &b);
-    int getx();
-    int gety();
+
+    double getx();
+    void setx(double nx);
+
+    double gety();
+    void sety(double ny);
+
     int getr();
+    void setr(int nr);
+
     int getDirection();
     void changeDirection();
     void setDirection(int dir);
-    void addPaddle(Paddle *p);
+
+    double getspeed();
+    void setspeed(double nspeed);
+
+    void addHitbox(Hitbox *h);
+    void calculateMovement(double *x, double *y);
 
     void move();
     void show();

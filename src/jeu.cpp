@@ -1,4 +1,3 @@
-#include "Joystick.h"
 #include "jeu.h"
 
 Jeu::Jeu(Adafruit_SH110X &display, bool openField, bool exchanged): 
@@ -16,7 +15,32 @@ Jeu::Jeu(Adafruit_SH110X &display, bool openField, bool exchanged):
         ball.addHitbox(&rightBorder);
 }
 
-void Jeu::move() {
+int timerCounter;
+
+void IRAM_ATTR timerIsr()
+{
+    timerCounter++;
+}
+
+void Jeu::stopTimer()
+{
+    if (timer != nullptr)
+        timerAlarmDisable(timer);
+}
+
+void Jeu::reset()
+{
+    balleperdu = 0;
+    p1.x = 5;
+    p1.y = display.height()/2 - 9;
+    if (timer != nullptr) {
+        timerAlarmDisable(timer);
+        timerCounter = 0;
+    }
+}
+
+void Jeu::move()
+{
     //mouvement du joueur
     p1.move();
 
@@ -24,11 +48,24 @@ void Jeu::move() {
     ball.move();
 }
 
-void Jeu::show()
+void Jeu::show(bool time)
 {
+    if (time && timerCounter == 0) {
+        if (timer == nullptr) {
+            timer = timerBegin(0, 80, true); // timer freq = 1MHz (80MHz/80)
+            timerAttachInterrupt(timer, &timerIsr, true);
+            timerAlarmWrite(timer, 1000000, true); // 1 000 000 ticks ~1 sec
+        }
+        timerAlarmEnable(timer);
+    }
+
     display.clearDisplay();
     p1.show();
     ball.show();
+    if (time) {
+        display.setCursor(100, 5);
+        display.printf("%d:%d", timerCounter/60, timerCounter % 60);
+    }
     display.display();
     delay(1);
 }

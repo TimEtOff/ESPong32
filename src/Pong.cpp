@@ -50,9 +50,12 @@ Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
 Menu menu(display, "Accueil");
 Network network(display);
 Jeu partie(display, false, true);
+String *soloText = new String("Infini");
+int bestSoloTime;
 bool sologame;
 
 void solo() {
+  partie.reset();
   sologame = true;
 }
 
@@ -87,7 +90,7 @@ void setup() {
   display.setCursor(0,0);
   display.cp437();
 
-  menu.addOption("Solo", solo);
+  menu.addOption(soloText, solo);
   menu.addOption("R\x82seau", pairFct);
 }
 
@@ -95,14 +98,20 @@ void loop() {
   if (network.state != OFF)
     network.networkLoop();
   else if (sologame){
-    partie.show();
+    partie.show(true);
     partie.move();
     partie.calculeballeperdu();
+    if (partie.getballeperdu() > 0)
+      sologame = false;
   }
-  else
+  else {
+    if (timerCounter != 0) {
+      partie.stopTimer();
+      if (timerCounter > bestSoloTime)
+        bestSoloTime = timerCounter;
+      *soloText = "Infini (" + String(bestSoloTime/60) + ":" + (bestSoloTime % 60) + ")";
+      partie.reset();
+    }
     menu.show();
-  /*display.clearDisplay();
-  display.setCursor(0, 0);
-  display.printf("%d %d %s\n", readJoystick(X_AXIS), readJoystick(Y_AXIS), isJoystickPressed() ? "true" : "false");
-  display.display();*/
+  }
 }

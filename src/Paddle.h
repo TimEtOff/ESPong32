@@ -12,10 +12,8 @@ class Paddle: public Hitbox
 {
 private:
     Adafruit_SH110X &display;
-    bool left;
 public:
-    Paddle(Adafruit_SH110X &display, int x, int y, int w = 4, int h = 18, bool left = true);
-
+    Paddle(Adafruit_SH110X &display, int x, int y, int w = 4, int h = 18);
     void move();
     void show();
     virtual void collide(Ball *b);

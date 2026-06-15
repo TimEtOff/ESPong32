@@ -11,7 +11,7 @@ Ball::Ball(Ball &b) : display(b.display) {
     r = b.getr();
 }
 
-double Ball::getx(){
+double Ball::getx() const {
     return x;
 }
 
@@ -20,7 +20,7 @@ void Ball::setx(double nx)
     x = nx;
 }
 
-double Ball::gety(){
+double Ball::gety() const {
     return y;
 }
 
@@ -29,7 +29,7 @@ void Ball::sety(double ny)
     y = ny;
 }
 
-int Ball::getr(){
+int Ball::getr() const {
     return r;
 }
 
@@ -38,7 +38,7 @@ void Ball::setr(int nr)
     r = nr;
 }
 
-int Ball::getDirection()
+int Ball::getDirection() const
 {
     return direction;
 }

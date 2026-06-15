@@ -1,8 +1,8 @@
 #include "Paddle.h"
 
-Paddle::Paddle(Adafruit_SH110X &display, int x, int y, int w, int h, bool left): 
+Paddle::Paddle(Adafruit_SH110X &display, int x, int y, int w, int h): 
     Hitbox(x, y, w, h), 
-    left(left), display(display) {}
+    display(display) {}
 
 void Paddle::move()
 {
@@ -31,17 +31,17 @@ void Paddle::collide(Ball *b)
         switch (t) {
             case UP:
                 b->sety(y - b->getr());
-                if (b->getDirection() >= 90)
+                if (b->getDirection() >= 180)
                     b->setDirection(180 - bounceAngle);
                 else
                     b->setDirection(bounceAngle);
                 break;
             case DOWN:
                 b->sety(y + h + b->getr());
-                if (b->getDirection() >= 270)
-                    b->setDirection(360 - bounceAngle);
-                else
+                if (b->getDirection() >= 180)
                     b->setDirection(180 + bounceAngle);
+                else
+                    b->setDirection(360 - bounceAngle);
                 break;
             case LEFT:
                 b->setx(x - b->getr());

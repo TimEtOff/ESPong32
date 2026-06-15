@@ -22,16 +22,16 @@ public:
     Ball(Adafruit_SH110X &display);
     Ball(Ball &b);
 
-    double getx();
+    double getx() const;
     void setx(double nx);
 
-    double gety();
+    double gety() const;
     void sety(double ny);
 
-    int getr();
+    int getr() const;
     void setr(int nr);
 
-    int getDirection();
+    int getDirection() const;
     void changeDirection();
     void setDirection(int dir);
 

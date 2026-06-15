@@ -26,9 +26,8 @@ bool Hitbox::collisionCheck(Ball *b, int nX, int nY)
             else if (rightDiff <= upDiff && rightDiff <= downDiff && rightDiff <= leftDiff)
                 t = RIGHT;
             touchDirection[b] = t;
-            return true;
         }
-        return false;
+        return true;
     } else {
         remove(b);
         return false;

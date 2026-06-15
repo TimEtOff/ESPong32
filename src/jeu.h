@@ -2,6 +2,7 @@
 #define JEU_H
 
 #include <Adafruit_SH110X.h>
+#include <rom/ets_sys.h>
 
 #include "Joystick.h"
 #include "ball.h"
@@ -18,12 +19,20 @@ private:
     Ball ball;
     int balleperdu;
     bool openField;
+
+    hw_timer_t *timer = NULL;
 public:
     Jeu(Adafruit_SH110X &display, bool openField = false, bool exchanged = false);
+
+    void stopTimer();
+    void reset();
     void move();
-    void show();
+    void show(bool time = false);
     int getballeperdu();
     void calculeballeperdu();
 };
+
+extern int timerCounter;
+void IRAM_ATTR timerIsr();
 
 #endif

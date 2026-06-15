@@ -27,3 +27,13 @@ int Ball::getr(){
 void Ball::showball(){
     display.fillCircle(x, y, r, SH110X_WHITE);
 }
+
+void Ball::moveball(){
+
+}
+
+void Ball::ballreset(){
+    x = 32;
+    y = 20;
+    r = 3;
+}

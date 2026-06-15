@@ -15,7 +15,8 @@ public:
     int gety();
     int getr();
     void showball();
-    //void moveball();
+    void moveball();
+    void ballreset();
 };
 
 

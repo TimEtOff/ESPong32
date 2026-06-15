@@ -6,9 +6,12 @@ Jeu::Jeu(Adafruit_SH110X &display) : display(display), bale(display){
     y1 = 2;
     h = 18;
     w = 4;
+    balleperdu = 0;
 }
 
-Jeu::Jeu(Jeu &j) : display(j.display), bale(display) {}
+Jeu::Jeu(Jeu &j) : display(j.display), bale(display) {
+    balleperdu = j.getballeperdu();
+}
 
 Jeu::~Jeu(){
 }
@@ -32,4 +35,15 @@ void Jeu::show()
     display.fillRect(x1, y1, w, h, SH110X_WHITE);
     bale.showball();
     display.display();
+}
+
+int Jeu::getballeperdu(){
+    return balleperdu;
+}
+
+void Jeu::calculeballeperdu(){
+    if(bale.getx()<= 3){
+        balleperdu ++;
+        bale.ballreset();
+    }
 }

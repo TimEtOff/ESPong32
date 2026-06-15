@@ -108,7 +108,9 @@ Network::Network(Adafruit_SH110X &display) : display(display), menu(display, Str
 
     pairingMenu.addOption(pairingText);
     pairingMenu.addOption("Retour", &Network::backToMenu, this);
-    
+
+    masterChoosingMenu.addOption("Endless", &Network::backToMenu, this);
+    masterChoosingMenu.addOption("Match", &Network::backToMenu, this);
     masterChoosingMenu.addOption("Retour", &Network::backToMenu, this);
 
     slaveWaitingMenu.addOption(waitingHostText);

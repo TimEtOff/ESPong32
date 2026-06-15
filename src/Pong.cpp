@@ -6,6 +6,7 @@
 #include "Menu.h"
 #include "Splashscreen.h"
 #include "Network.h"
+#include "jeu.h"
 
 #include <WString.h>
 #include <SPI.h>
@@ -46,11 +47,13 @@ using namespace std;
 #endif
 
 Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
-Menu menu(display, "Menu test");
+Menu menu(display, "Main menu");
 Network network(display);
+Jeu partie(display);
+bool sologame;
 
-void test() {
-  Serial.println("Test");
+void solo() {
+  sologame = true;
 }
 
 void pairFct() {
@@ -58,6 +61,7 @@ void pairFct() {
 }
 
 void setup() {
+  sologame = false;
   initJoystick();
   Serial.begin(115200);
 
@@ -83,13 +87,18 @@ void setup() {
   display.setCursor(0,0);
   display.cp437();
 
-  menu.addOption("Test", test);
-  menu.addOption("Pairing", pairFct);
+  menu.addOption("Solo", solo);
+  menu.addOption("R\x82seau", pairFct);
 }
 
 void loop() {
   if (network.state != OFF)
     network.networkLoop();
+  else if (sologame){
+    partie.show();
+    partie.move();
+    partie.calculeballeperdu();
+  }
   else
     menu.show();
   /*display.clearDisplay();

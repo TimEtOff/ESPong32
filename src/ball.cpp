@@ -1,12 +1,12 @@
 #include "ball.h"
 
-Ball::Ball() {
+Ball::Ball(Adafruit_SH110X &display) : display(display) {
     x = 32;
     y = 20;
     r = 3;
 }
 
-Ball::Ball(Ball &b){
+Ball::Ball(Ball &b) : display(b.display){
     x = b.getx();
     y = b.gety();
     r = b.getr();
@@ -22,4 +22,8 @@ int Ball::gety(){
 
 int Ball::getr(){
     return r;
+}
+
+void Ball::showball(){
+    display.fillCircle(x, y, r, SH110X_WHITE);
 }

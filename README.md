@@ -1,6 +1,41 @@
 # SAE 203
-### Pong Réseau
 
-## Build
+## Pong Réseau (ESPong32)
+
+### Build
+
 Ceci est un projet **PlatformIO**, il n'est pas compatible avec Arduino IDE.
 Pour le faire fonctionner il faut utiliser *Visual Studio Code* avec l'extension [PlatformIO](https://marketplace.visualstudio.com/items?itemName=platformio.platformio-ide), et ouvrir le dossier du repo (là où se trouve le fichier `platformio.ini`) en tant que projet.
+
+### Fonctionnalités
+
+- **Joystick**: Gestion des inputs *([Joystick](./src/Joystick.h))*
+- **Menus**: Création et affichage de menus dynamiquement *([Menu](./src/Menu.h))*
+- **Gestion du jeu**: Mouvements du joueur et de la balle *([Jeu](./src/jeu.h), [Ball](./src/ball.h))*
+  - Mode infini (solo/multi)
+  - Mode duel (multi)
+- **Connexion Bluetooth**: Héberger ou rejoindre une partie entre ESPong32 *([Network](./src/Network.h), [JeuNetwork](./src/jeuNetwork.h))*, transfert de données
+
+Bonus:
+
+- **Splashscreen**: Logo personnalisé au lancement
+- **Vitesse**: Augmentation de la vitesse et la difficulté en cours de partie
+- **Power-ups**: Option apparition power-ups/malus en jeu
+
+### Diagrammes
+
+#### Menus
+
+```mermaid
+flowchart TB
+    main{Menu principal} -->|Mode infini solo| play[Jeu mode selectionné]
+    main --> networkMain{Jouer réseau}
+    networkMain -->|Héberger| pairing[Recherche de joueur]
+    networkMain -->|Rejoindre| pairing
+    pairing -->|Hébergeur| masterMenu{Choix du mode}
+    pairing -->|Joueur| waitingHost[Attente du choix]
+    masterMenu --> play
+    waitingHost --> masterMenu
+```
+
+#### [Gantt](./gantt.xlsx)

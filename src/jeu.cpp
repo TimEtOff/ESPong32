@@ -50,13 +50,22 @@ void Jeu::move()
 
 void Jeu::show(bool time)
 {
-    if (time && timerCounter == 0) {
+    if (timerCounter == 0) {
         if (timer == nullptr) {
             timer = timerBegin(0, 80, true); // timer freq = 1MHz (80MHz/80)
             timerAttachInterrupt(timer, &timerIsr, true);
             timerAlarmWrite(timer, 1000000, true); // 1 000 000 ticks ~1 sec
         }
         timerAlarmEnable(timer);
+    }
+    
+    if(timerCounter>augmentevitesse){
+        augmentevitesse = timerCounter;
+    }
+
+    if(timerCounter%5 == 0 && timerCounter == augmentevitesse){
+        ball.setspeed(ball.getspeed()+0.2);
+        augmentevitesse ++;
     }
 
     display.clearDisplay();
@@ -74,9 +83,12 @@ int Jeu::getballeperdu(){
     return balleperdu;
 }
 
-void Jeu::calculeballeperdu(){
+void Jeu::calculeballeperdu(bool time){
     if(ball.getx() <= 0 - ball.getr()){
         balleperdu ++;
         ball.reset();
+        if(!time){
+            timerCounter = 0;
+        }
     }
 }

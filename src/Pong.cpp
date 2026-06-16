@@ -100,7 +100,7 @@ void loop() {
   else if (sologame){
     partie.show(true);
     partie.move();
-    partie.calculeballeperdu();
+    partie.calculeballeperdu(true);
     if (partie.getballeperdu() > 0)
       sologame = false;
   }

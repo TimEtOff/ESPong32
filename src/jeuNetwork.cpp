@@ -45,10 +45,13 @@ void JeuNetwork::move()
 
 void JeuNetwork::calculeballeperdu()
 {
-    Jeu::calculeballeperdu();
+    Jeu::calculeballeperdu(time);
     if(ball.getx() >= display.width() * 2 + ball.getr()){
         balleperduep2 ++;
         ball.reset();
+        if(!time){
+            timerCounter = 0;
+        }
     }
 }
 

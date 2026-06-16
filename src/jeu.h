@@ -17,6 +17,7 @@ protected:
     Paddle p1;
     Hitbox upBorder, downBorder, rightBorder;
     Ball ball;
+    int augmentevitesse;
     int balleperdu;
     bool openField;
 
@@ -29,7 +30,7 @@ public:
     void move();
     void show(bool time = false);
     int getballeperdu();
-    virtual void calculeballeperdu();
+    virtual void calculeballeperdu(bool time = false);
 };
 
 extern int timerCounter;

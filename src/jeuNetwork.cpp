@@ -29,6 +29,9 @@ void JeuNetwork::show()
         if (time) {
             display.setCursor(10, 5);
             display.printf("%d:%d", timerCounter/60, timerCounter % 60);
+        } else {
+            display.setCursor(10, 5);
+            display.printf("%d:%d", balleperduep2, balleperdu);
         }
         display.display();
         delay(1);

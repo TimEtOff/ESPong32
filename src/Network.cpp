@@ -64,6 +64,7 @@ void Network::startEndlessGameMaster()
         String txt;
         txt = serializeJson(doc, txt);
         SerialBT.println(txt);
+        Serial.println(txt);
     }
 }
 
@@ -78,6 +79,7 @@ void Network::startDuelGameMaster()
         String txt;
         txt = serializeJson(doc, txt);
         SerialBT.println(txt);
+        Serial.println(txt);
     }
 }
 
@@ -188,6 +190,7 @@ void Network::networkLoop()
                 JsonDocument doc;
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
+                Serial.println(txt);
                 DeserializationError error = deserializeJson(doc, txt);
                 bool endless = doc["endless"];
                 if (partie != nullptr)
@@ -200,10 +203,12 @@ void Network::networkLoop()
         case MASTER_PLAYING:
             partie->show();
             // Loads p2 pos
+            Serial.printf("%d - %d\n", SerialBT.available(), SerialBT.availableForWrite());
             if (SerialBT.available()) {
                 JsonDocument doc;
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
+                Serial.println(txt);
                 DeserializationError error = deserializeJson(doc, txt);
                 partie->loadP2(doc["p2"].to<JsonArray>());
             }
@@ -222,6 +227,7 @@ void Network::networkLoop()
             partie->show();
             partie->move();
             // Sends p2
+            Serial.printf("%d - %d\n", SerialBT.availableForWrite(), SerialBT.available());
             if (SerialBT.availableForWrite()) {
                 String json;
                 serializeJson(partie->getJson(), json);
@@ -232,6 +238,7 @@ void Network::networkLoop()
                 JsonDocument doc;
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
+                Serial.println(txt);
                 DeserializationError error = deserializeJson(doc, txt);
                 partie->loadPositions(doc);
             }

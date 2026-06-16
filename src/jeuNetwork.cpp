@@ -1,7 +1,7 @@
 #include "jeuNetwork.h"
 
 JeuNetwork::JeuNetwork(Adafruit_SH110X &display, bool host, bool time):
-    Jeu(display), p2(display, display.width() * 2 - 5 - 4, display.height()/2 - 9),
+    Jeu(display, true), p2(display, display.width() * 2 - 5 - 4, display.height()/2 - 9),
     host(host),
     time(time)
 {

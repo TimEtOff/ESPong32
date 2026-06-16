@@ -5,6 +5,7 @@
 #include <map>
 #include <cmath>
 #include <Adafruit_SH110X.h>
+#include <ArduinoJson.h>
 
 #include "ball.h"
 
@@ -35,6 +36,8 @@ public:
     void show(Adafruit_SH110X &display, int xoffset = 0, bool fill = true);
     virtual bool collision(Ball *b);
     virtual void collide(Ball *b); // Updates the ball values (pointers) if there is a collision
+
+    void getJson(JsonArray &pos) const;
 };
 
 #endif

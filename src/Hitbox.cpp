@@ -94,3 +94,11 @@ void Hitbox::collide(Ball *b)
         }
     }
 }
+
+void Hitbox::getJson(JsonArray &pos) const
+{
+    pos.add(x);
+    pos.add(y);
+    pos.add(w);
+    pos.add(h);
+}

@@ -60,13 +60,3 @@ void Paddle::collide(Ball *b)
         }
     }
 }
-
-JsonArray Paddle::getJson() const
-{
-    JsonArray pos;
-    pos.add(x);
-    pos.add(y);
-    pos.add(w);
-    pos.add(h);
-    return pos;
-}

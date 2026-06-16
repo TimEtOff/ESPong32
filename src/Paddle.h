@@ -2,7 +2,6 @@
 #define PADDLE_H
 
 #include <Adafruit_SH110X.h>
-#include <ArduinoJson.h>
 
 #include "Joystick.h"
 #include "Hitbox.h"
@@ -18,8 +17,6 @@ public:
     void move();
     void show(int xoffset = 0);
     virtual void collide(Ball *b);
-
-    JsonArray getJson() const;
 };
 
 #endif

@@ -100,13 +100,11 @@ void Ball::reset(){
         setDirection(285 + (rand() % (int)(360 - 285 + 1)));
 }
 
-JsonArray Ball::getJson() const
+void Ball::getJson(JsonArray &pos) const
 {
-    JsonArray pos;
     pos.add(x);
     pos.add(y);
     pos.add(r);
-    return pos;
 }
 
 void Ball::addHitbox(Hitbox *h)

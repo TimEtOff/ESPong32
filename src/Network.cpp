@@ -225,7 +225,6 @@ void Network::networkLoop()
             partie->show();
             partie->move();
             // Sends p2
-            
             {
                 String json;
                 serializeJson(partie->getJson(), json);

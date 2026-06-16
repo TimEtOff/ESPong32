@@ -46,7 +46,7 @@ public:
     void show(int xoffset = 0);
     void reset();
 
-    JsonArray getJson() const;
+    void getJson(JsonArray &pos) const;
 };
 
 

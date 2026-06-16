@@ -20,7 +20,7 @@ public:
     void move();
     virtual void calculeballeperdu();
 
-    JsonDocument getJson() const;
+    JsonDocument &getJson() const;
     void loadPositions(JsonDocument &doc);
 };
 

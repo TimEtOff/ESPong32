@@ -206,7 +206,7 @@ void Network::networkLoop()
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
                 DeserializationError error = deserializeJson(doc, txt);
-                partie->loadP2(doc["p2"].to<JsonArray>());
+                partie->loadP2(doc["p2"].as<JsonArray>());
             }
             partie->move();
             // Sends positions

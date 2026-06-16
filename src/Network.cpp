@@ -60,6 +60,7 @@ void Network::startEndlessGameMaster()
     masterChoosingMenu.reset();
     
     JsonDocument doc;
+
     doc["endless"] = true;
     String txt;
     serializeJson(doc, txt);
@@ -219,7 +220,7 @@ void Network::networkLoop()
             }
 
             partie->calculeballeperdu();
-            if (time) {
+            if (partie->isEndless()) {
                 if (partie->getballeperdu() > 0 || partie->getballeperdup2() > 0) {
                     this->state = MASTER_MENU;
                     if (timerCounter > bestTimeMulti)

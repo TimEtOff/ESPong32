@@ -58,6 +58,13 @@ void Network::startEndlessGameMaster()
     this->state = MASTER_PLAYING;
     partie = new JeuNetwork(display, true, true);
     masterChoosingMenu.reset();
+    if (SerialBT.availableForWrite()) {
+        JsonDocument doc;
+        doc["endless"] = true;
+        String txt;
+        txt = serializeJson(doc, txt);
+        SerialBT.println(txt);
+    }
 }
 
 void Network::startDuelGameMaster()
@@ -65,6 +72,13 @@ void Network::startDuelGameMaster()
     this->state = MASTER_PLAYING;
     partie = new JeuNetwork(display, true, false);
     masterChoosingMenu.reset();
+    if (SerialBT.availableForWrite()) {
+        JsonDocument doc;
+        doc["endless"] = false;
+        String txt;
+        txt = serializeJson(doc, txt);
+        SerialBT.println(txt);
+    }
 }
 
 void Network::startGameSlave(bool time)
@@ -170,6 +184,17 @@ void Network::networkLoop()
             slaveWaitingMenu.show();
             if (!SerialBT.connected())
                 backToMenu();
+            if (SerialBT.available()) {
+                JsonDocument doc;
+                String txt;
+                txt = SerialBT.readStringUntil('\n');
+                DeserializationError error = deserializeJson(doc, txt);
+                bool endless = doc["endless"];
+                if (partie != nullptr)
+                    delete partie;
+                partie = new JeuNetwork(display, false, endless);
+                this->state = SLAVE_PLAYING;
+            }
             break;
 
         case MASTER_PLAYING:

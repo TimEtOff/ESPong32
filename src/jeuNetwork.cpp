@@ -1,7 +1,7 @@
 #include "jeuNetwork.h"
 
 JeuNetwork::JeuNetwork(Adafruit_SH110X &display, bool host, bool time):
-    Jeu(display), p2(display, display.width() - 5 - 4, display.height()/2 - 9),
+    Jeu(display), p2(display, display.width() * 2 - 5 - 4, display.height()/2 - 9),
     host(host),
     time(time)
 {
@@ -19,9 +19,11 @@ void JeuNetwork::loadP2(const JsonArray &json)
 void JeuNetwork::show()
 {
     if (host) {
+        p2.show();
         Jeu::show(time);
     } else {
         display.clearDisplay();
+        p1.show(display.width());
         p2.show(display.width());
         ball.show(display.width());
         if (time) {

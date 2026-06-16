@@ -24,6 +24,10 @@ Bonus:
 
 ### Diagrammes
 
+#### [Gantt](./gantt.xlsx)
+
+#### [Trello](https://trello.com/invite/b/6a2bba3cc6b8b598a498382e/ATTI718398037938fed458ba2877b91cdcf1B7063014/pong)
+
 #### Menus
 
 ```mermaid
@@ -66,5 +70,3 @@ sequenceDiagram
     deactivate M
     deactivate S
 ```
-
-#### [Gantt](./gantt.xlsx)

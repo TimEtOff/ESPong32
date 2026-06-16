@@ -6,7 +6,7 @@
 #include <Adafruit_SH110X.h>
 #include <ArduinoJson.h>
 
-#include "Hitbox.h"
+#include "game/Hitbox.h"
 
 using namespace std;
 
@@ -23,21 +23,21 @@ public:
     Ball(Adafruit_SH110X &display);
     Ball(Ball &b);
 
-    double getx() const;
-    void setx(double nx);
+    double getX() const;
+    void setX(double nx);
 
-    double gety() const;
-    void sety(double ny);
+    double getY() const;
+    void setY(double ny);
 
-    int getr() const;
-    void setr(int nr);
+    int getR() const;
+    void setR(int nr);
 
     int getDirection() const;
     void changeDirection();
     void setDirection(int dir);
 
-    double getspeed();
-    void setspeed(double nspeed);
+    double getSpeed();
+    void setSpeed(double nspeed);
 
     void addHitbox(Hitbox *h);
     void calculateMovement(double *x, double *y);

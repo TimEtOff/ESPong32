@@ -1,13 +1,13 @@
-#include "jeu.h"
+#include "game/Game.h"
 
-Jeu::Jeu(Adafruit_SH110X &display, bool openField, bool exchanged): 
+Game::Game(Adafruit_SH110X &display, bool openField, bool exchanged): 
     display(display), ball(display), openField(openField),
     p1(display, 5, ((exchanged ? display.width() : display.height())/2) - 9),
     upBorder(-50, -48, (exchanged ? display.height() : display.width()) * 2 + 100, 50),
     downBorder(-50, (exchanged ? display.width() : display.height()), (exchanged ? display.height() : display.width()) * 2 + 100, 50),
     rightBorder((exchanged ? display.height() : display.width()) + 1, 0, 50, (exchanged ? display.width() : display.height()))
 {
-    balleperdu = 0;
+    lostBallCount = 0;
     ball.addHitbox(&p1);
     ball.addHitbox(&upBorder);
     ball.addHitbox(&downBorder);
@@ -22,15 +22,15 @@ void IRAM_ATTR timerIsr()
     timerCounter++;
 }
 
-void Jeu::stopTimer()
+void Game::stopTimer()
 {
     if (timer != nullptr)
         timerAlarmDisable(timer);
 }
 
-void Jeu::reset()
+void Game::reset()
 {
-    balleperdu = 0;
+    lostBallCount = 0;
     p1.x = 5;
     p1.y = display.height()/2 - 9;
     if (timer != nullptr) {
@@ -39,7 +39,7 @@ void Jeu::reset()
     }
 }
 
-void Jeu::move()
+void Game::move()
 {
     //mouvement du joueur
     p1.move();
@@ -48,7 +48,7 @@ void Jeu::move()
     ball.move();
 }
 
-void Jeu::show(bool time)
+void Game::show(bool time)
 {
     if (timerCounter == 0) {
         if (timer == nullptr) {
@@ -59,13 +59,13 @@ void Jeu::show(bool time)
         timerAlarmEnable(timer);
     }
     
-    if(timerCounter>augmentevitesse){
-        augmentevitesse = timerCounter;
+    if(timerCounter>increaseSpeed){
+        increaseSpeed = timerCounter;
     }
 
-    if(timerCounter%5 == 0 && timerCounter == augmentevitesse){
-        ball.setspeed(ball.getspeed()+0.2);
-        augmentevitesse ++;
+    if(timerCounter%5 == 0 && timerCounter == increaseSpeed){
+        ball.setSpeed(ball.getSpeed()+0.2);
+        increaseSpeed ++;
     }
 
     display.clearDisplay();
@@ -77,13 +77,13 @@ void Jeu::show(bool time)
     }
 }
 
-int Jeu::getballeperdu(){
-    return balleperdu;
+int Game::getLostBallCount(){
+    return lostBallCount;
 }
 
-void Jeu::calculeballeperdu(bool time){
-    if(ball.getx() <= 0 - ball.getr()){
-        balleperdu ++;
+void Game::calculateLostBall(bool time){
+    if(ball.getX() <= 0 - ball.getR()){
+        lostBallCount ++;
         ball.reset();
         if(!time){
             timerCounter = 0;

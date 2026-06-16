@@ -1,5 +1,5 @@
 
-#include "Menu.h"
+#include "interface/Menu.h"
 
 Menu::Menu(Adafruit_SH110X &display, const String &title) : Menu(display, new String(title)) {}
 

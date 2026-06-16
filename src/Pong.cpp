@@ -1,12 +1,12 @@
 
 #include <Arduino.h>
 
-#include "FeatherShieldPinouts.h"
-#include "Joystick.h"
-#include "Menu.h"
-#include "Splashscreen.h"
-#include "Network.h"
-#include "jeu.h"
+#include "interface/FeatherShieldPinouts.h"
+#include "interface/Joystick.h"
+#include "interface/Menu.h"
+#include "interface/Splashscreen.h"
+#include "network/Network.h"
+#include "game/Game.h"
 
 #include <WString.h>
 #include <SPI.h>
@@ -49,7 +49,7 @@ using namespace std;
 Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
 Menu menu(display, "Accueil");
 Network network(display);
-Jeu partie(display, false, true);
+Game partie(display, false, true);
 String *soloText = new String("Infini");
 int bestSoloTime;
 bool sologame;
@@ -101,8 +101,8 @@ void loop() {
     partie.show(true);
     display.display();
     partie.move();
-    partie.calculeballeperdu(true);
-    if (partie.getballeperdu() > 0)
+    partie.calculateLostBall(true);
+    if (partie.getLostBallCount() > 0)
       sologame = false;
     delay(1);
   }

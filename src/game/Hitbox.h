@@ -7,7 +7,7 @@
 #include <Adafruit_SH110X.h>
 #include <ArduinoJson.h>
 
-#include "ball.h"
+#include "game/Ball.h"
 
 using namespace std;
 

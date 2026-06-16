@@ -3,8 +3,8 @@
 
 #include <Adafruit_SH110X.h>
 
-#include "Joystick.h"
-#include "Hitbox.h"
+#include "interface/Joystick.h"
+#include "game/Hitbox.h"
 
 #define MAXBOUNCEANGLE 75
 

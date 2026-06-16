@@ -1,17 +1,17 @@
-#include "Hitbox.h"
+#include "game/Hitbox.h"
 
 bool Hitbox::collisionCheck(Ball *b, int nX, int nY)
 {
-    if (nY + b->getr() >= y && 
-        nY - b->getr() <= y + h &&
-        nX + b->getr() >= x && 
-        nX - b->getr() <= x + w) {
+    if (nY + b->getR() >= y && 
+        nY - b->getR() <= y + h &&
+        nX + b->getR() >= x && 
+        nX - b->getR() <= x + w) {
         
                 
-        double upDiff = nY + b->getr() - y;
-        double downDiff = y + h - nY + b->getr();
-        double leftDiff = nX + b->getr() - x;
-        double rightDiff = x + w - nX + b->getr();
+        double upDiff = nY + b->getR() - y;
+        double downDiff = y + h - nY + b->getR();
+        double leftDiff = nX + b->getR() - x;
+        double rightDiff = x + w - nX + b->getR();
 
         if (touching.find(b) == touching.end()) {
             touching.insert(b);
@@ -55,8 +55,8 @@ void Hitbox::show(Adafruit_SH110X &display, int xoffset, bool fill)
 bool Hitbox::collision(Ball *b)
 {
     bool res = false;
-    double nX = b->getx();
-    double nY = b->gety();
+    double nX = b->getX();
+    double nY = b->getY();
     
     //if (collisionCheck(b, nX, nY))
     //    res = true;
@@ -75,19 +75,19 @@ void Hitbox::collide(Ball *b)
         Touching t = touchDirection[b];
         switch (t) {
             case UP:
-                b->sety(y - b->getr());
+                b->setY(y - b->getR());
                 b->setDirection(360 - b->getDirection());
                 break;
             case DOWN:
-                b->sety(y + h + b->getr());
+                b->setY(y + h + b->getR());
                 b->setDirection(360 - b->getDirection());
                 break;
             case LEFT:
-                b->setx(x - b->getr());
+                b->setX(x - b->getR());
                 b->setDirection(180 - b->getDirection());
                 break;
             case RIGHT:
-                b->setx(x + w + b->getr());
+                b->setX(x + w + b->getR());
                 b->setDirection(180 - b->getDirection());
                 break;
         }

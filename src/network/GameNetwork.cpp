@@ -1,14 +1,14 @@
-#include "jeuNetwork.h"
+#include "network/GameNetwork.h"
 
-JeuNetwork::JeuNetwork(Adafruit_SH110X &display, bool host, bool time):
-    Jeu(display, true), p2(display, display.width() * 2 - 5 - 4, display.height()/2 - 9),
+GameNetwork::GameNetwork(Adafruit_SH110X &display, bool host, bool time):
+    Game(display, true), p2(display, display.width() * 2 - 5 - 4, display.height()/2 - 9),
     host(host),
     time(time)
 {
     ball.addHitbox(&p2);
 }
 
-void JeuNetwork::loadP2(const JsonArray &json)
+void GameNetwork::loadP2(const JsonArray &json)
 {
     p2.x = json[0];
     p2.y = json[1];
@@ -16,14 +16,14 @@ void JeuNetwork::loadP2(const JsonArray &json)
     p2.h = json[3];
 }
 
-void JeuNetwork::show()
+void GameNetwork::show()
 {
     if (host) {
         p2.show();
-        Jeu::show(time);
+        Game::show(time);
         if (!time) {
             display.setCursor(10, 5);
-            display.printf("%d:%d", balleperduep2, balleperdu);
+            display.printf("%d:%d", lostBallCountP2, lostBallCount);
         }
         display.display();
     } else {
@@ -36,31 +36,31 @@ void JeuNetwork::show()
             display.printf("%d:%d", timerCounter/60, timerCounter % 60);
         } else {
             display.setCursor(10, 5);
-            display.printf("%d:%d", balleperduep2, balleperdu);
+            display.printf("%d:%d", lostBallCountP2, lostBallCount);
         }
         display.display();
     }
 }
 
-void JeuNetwork::move()
+void GameNetwork::move()
 {
     if (host)
-        Jeu::move();
+        Game::move();
     else
         p2.move();
 }
 
-void JeuNetwork::reset()
+void GameNetwork::reset()
 {
-    Jeu::reset();
-    balleperduep2 = 0;
+    Game::reset();
+    lostBallCountP2 = 0;
 }
 
-void JeuNetwork::calculeballeperdu()
+void GameNetwork::calculateLostBall()
 {
-    Jeu::calculeballeperdu(time);
-    if(ball.getx() >= display.width() * 2 + ball.getr()){
-        balleperduep2 ++;
+    Game::calculateLostBall(time);
+    if(ball.getX() >= display.width() * 2 + ball.getR()){
+        lostBallCountP2 ++;
         ball.reset();
         if(!time){
             timerCounter = 0;
@@ -68,25 +68,25 @@ void JeuNetwork::calculeballeperdu()
     }
 }
 
-int JeuNetwork::getballeperdup2() const
+int GameNetwork::getLostBallCountP2() const
 {
-    return balleperduep2;
+    return lostBallCountP2;
 }
 
-bool JeuNetwork::isEndless() const
+bool GameNetwork::isEndless() const
 {
     return time;
 }
 
-void JeuNetwork::getJson(JsonDocument &doc) const
+void GameNetwork::getJson(JsonDocument &doc) const
 {
     if (host) {
         doc["end"] = false;
 
         doc["timer"] = timerCounter;
         JsonArray scoreArr = doc["score"].to<JsonArray>();
-        scoreArr.add(balleperdu);
-        scoreArr.add(balleperduep2);
+        scoreArr.add(lostBallCount);
+        scoreArr.add(lostBallCountP2);
 
         JsonArray ballArr = doc["ball"].to<JsonArray>();
         ball.getJson(ballArr);
@@ -99,17 +99,17 @@ void JeuNetwork::getJson(JsonDocument &doc) const
     }
 }
 
-void JeuNetwork::loadPositions(JsonDocument &doc)
+void GameNetwork::loadPositions(JsonDocument &doc)
 {
     timerCounter = doc["timer"].as<int>();
     JsonArray scoreArr = doc["score"].as<JsonArray>();
-    balleperdu = scoreArr[0];
-    balleperduep2 = scoreArr[1];
+    lostBallCount = scoreArr[0];
+    lostBallCountP2 = scoreArr[1];
 
     JsonArray ballData = doc["ball"].as<JsonArray>();
-    ball.setx(ballData[0].as<double>());
-    ball.sety(ballData[1].as<double>());
-    ball.setr(ballData[2].as<int>());
+    ball.setX(ballData[0].as<double>());
+    ball.setY(ballData[1].as<double>());
+    ball.setR(ballData[2].as<int>());
 
     JsonArray p1Data = doc["p1"].as<JsonArray>();
     p1.x = p1Data[0].as<double>();

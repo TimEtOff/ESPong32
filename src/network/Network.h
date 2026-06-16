@@ -5,8 +5,9 @@
 #include <WString.h>
 #include <BluetoothSerial.h>
 
-#include "Menu.h"
-#include "jeuNetwork.h"
+#include "interface/Menu.h"
+#include "network/GameNetwork.h"
+#include "interface/Fun.h"
 
 #if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
 #error Bluetooth is not enabled! Please run `make menuconfig` to and enable it
@@ -39,10 +40,11 @@ private:
     Menu masterChoosingMenu;
     Menu slaveWaitingMenu;
 
-    JeuNetwork *partie;
+    GameNetwork *partie;
     int bestTimeMulti;
 
     int waiting = 0;
+    bool fun = false;
     String *pairingText = new String("Recherche");
     String *waitingHostText = new String("L'h\x82""bergeur choisit");
     String *endlessText = new String("Infini");
@@ -55,6 +57,7 @@ private:
     void backToMenu();
     void hostGame();
     void joinGame();
+    void funFct();
     void foundMaster();
     void foundSlave();
     void startEndlessGameMaster();

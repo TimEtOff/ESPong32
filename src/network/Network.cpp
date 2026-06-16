@@ -1,4 +1,4 @@
-#include "Network.h"
+#include "network/Network.h"
 
 void Network::disable()
 {
@@ -44,6 +44,14 @@ void Network::joinGame()
     menu.reset();
 }
 
+void Network::funFct()
+{
+    this->backToMenu();
+    fun = true;
+    Serial.println("FUN ! FUN ! FUN !");
+    Serial.println("   CHAOS ! CHAOS !");
+}
+
 void Network::foundSlave()
 {
     this->state = MASTER_MENU;
@@ -56,7 +64,7 @@ void Network::foundSlave()
 void Network::startEndlessGameMaster()
 {
     this->state = MASTER_PLAYING;
-    partie = new JeuNetwork(display, true, true);
+    partie = new GameNetwork(display, true, true);
     masterChoosingMenu.reset();
     
     JsonDocument doc;
@@ -71,7 +79,7 @@ void Network::startEndlessGameMaster()
 void Network::startDuelGameMaster()
 {
     this->state = MASTER_PLAYING;
-    partie = new JeuNetwork(display, true, false);
+    partie = new GameNetwork(display, true, false);
     masterChoosingMenu.reset();
 
     JsonDocument doc;
@@ -85,7 +93,7 @@ void Network::startDuelGameMaster()
 void Network::startGameSlave(bool time)
 {
     this->state = SLAVE_PLAYING;
-    partie = new JeuNetwork(display, false, time);
+    partie = new GameNetwork(display, false, time);
     slaveWaitingMenu.reset();
 }
 
@@ -146,6 +154,8 @@ Network::Network(Adafruit_SH110X &display) : display(display), menu(display, Str
 
     pairingMenu.addOption(pairingText);
     pairingMenu.addOption("Retour", &Network::backToMenu, this);
+    pairingMenu.addOption("");
+    pairingMenu.addOption("", &Network::funFct, this);
 
     masterChoosingMenu.addOption(endlessText, &Network::startEndlessGameMaster, this);
     masterChoosingMenu.addOption(duelText, &Network::startDuelGameMaster, this);
@@ -159,7 +169,23 @@ void Network::networkLoop()
 {
     switch (state) {
         case MAIN_MENU:
-            menu.show();
+            if (!fun)
+                menu.show();
+            else {
+                display.clearDisplay();
+                if (waiting < 5)
+                    display.drawXBitmap(0, 0, JevilF3_bits, JevilF3_width, JevilF3_height, SH110X_WHITE);
+                else if (waiting < 10)
+                    display.drawXBitmap(0, 0, JevilF2_bits, JevilF2_width, JevilF2_height, SH110X_WHITE);
+                else
+                    display.drawXBitmap(0, 0, JevilF1_bits, JevilF1_width, JevilF1_height, SH110X_WHITE);
+
+                waiting++;
+                if (waiting > 15)
+                    waiting = 0;
+                display.display();
+                delay(1);
+            }
             break;
         case MASTER_PAIRING:
             *pairingText = "Recherche";
@@ -194,7 +220,7 @@ void Network::networkLoop()
                 bool endless = doc["endless"];
                 if (partie != nullptr)
                     delete partie;
-                partie = new JeuNetwork(display, false, endless);
+                partie = new GameNetwork(display, false, endless);
                 this->state = SLAVE_PLAYING;
             }
             break;
@@ -219,9 +245,9 @@ void Network::networkLoop()
                 SerialBT.println(json);
             }
 
-            partie->calculeballeperdu();
+            partie->calculateLostBall();
             if (partie->isEndless()) {
-                if (partie->getballeperdu() > 0 || partie->getballeperdup2() > 0) {
+                if (partie->getLostBallCount() > 0 || partie->getLostBallCountP2() > 0) {
                     this->state = MASTER_MENU;
                     if (timerCounter > bestTimeMulti)
                         bestTimeMulti = timerCounter;
@@ -237,14 +263,14 @@ void Network::networkLoop()
                     partie->reset();
                 }
             } else {
-                if (partie->getballeperdu() >= 10 || partie->getballeperdup2() >= 10) {
+                if (partie->getLostBallCount() >= 10 || partie->getLostBallCountP2() >= 10) {
                     this->state = MASTER_MENU;
 
                     JsonDocument doc;
                     doc["end"] = true;
                     JsonArray scoreArr = doc["score"].to<JsonArray>();
-                    scoreArr.add(partie->getballeperdu());
-                    scoreArr.add(partie->getballeperdup2());
+                    scoreArr.add(partie->getLostBallCount());
+                    scoreArr.add(partie->getLostBallCountP2());
                     String txt;
                     serializeJson(doc, txt);
                     SerialBT.println(txt);

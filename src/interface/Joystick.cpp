@@ -1,4 +1,4 @@
-#include "Joystick.h"
+#include "interface/Joystick.h"
 
 void initJoystick() {
   pinMode(X_AXIS, INPUT);

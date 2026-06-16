@@ -1,4 +1,4 @@
-#include "Paddle.h"
+#include "game/Paddle.h"
 
 Paddle::Paddle(Adafruit_SH110X &display, int x, int y, int w, int h): 
     Hitbox(x, y, w, h), 
@@ -22,7 +22,7 @@ void Paddle::show(int xoffset)
 void Paddle::collide(Ball *b)
 {
     if (collision(b)) {
-        double relativeIntersectY = abs((y+(h/2)) - b->gety());
+        double relativeIntersectY = abs((y+(h/2)) - b->getY());
 
         double normalizedRelativeIntersectionY = relativeIntersectY/(h/2);
         int bounceAngle = normalizedRelativeIntersectionY * MAXBOUNCEANGLE;
@@ -30,28 +30,28 @@ void Paddle::collide(Ball *b)
         Touching t = touchDirection[b];
         switch (t) {
             case UP:
-                b->sety(y - b->getr());
+                b->setY(y - b->getR());
                 if (b->getDirection() >= 180)
                     b->setDirection(180 - bounceAngle);
                 else
                     b->setDirection(bounceAngle);
                 break;
             case DOWN:
-                b->sety(y + h + b->getr());
+                b->setY(y + h + b->getR());
                 if (b->getDirection() >= 180)
                     b->setDirection(180 + bounceAngle);
                 else
                     b->setDirection(360 - bounceAngle);
                 break;
             case LEFT:
-                b->setx(x - b->getr());
+                b->setX(x - b->getR());
                 if (b->getDirection() >= 180)
                     b->setDirection(270 - bounceAngle);
                 else
                     b->setDirection(90 + bounceAngle);
                 break;
             case RIGHT:
-                b->setx(x + w + b->getr());
+                b->setX(x + w + b->getR());
                 if (b->getDirection() >= 270)
                     b->setDirection(270 + bounceAngle);
                 else

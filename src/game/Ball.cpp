@@ -1,4 +1,4 @@
-#include "ball.h"
+#include "game/Ball.h"
 
 Ball::Ball(Adafruit_SH110X &display) : display(display)
 {
@@ -6,34 +6,34 @@ Ball::Ball(Adafruit_SH110X &display) : display(display)
 }
 
 Ball::Ball(Ball &b) : display(b.display) {
-    x = b.getx();
-    y = b.gety();
-    r = b.getr();
+    x = b.getX();
+    y = b.getY();
+    r = b.getR();
 }
 
-double Ball::getx() const {
+double Ball::getX() const {
     return x;
 }
 
-void Ball::setx(double nx)
+void Ball::setX(double nx)
 {
     x = nx;
 }
 
-double Ball::gety() const {
+double Ball::getY() const {
     return y;
 }
 
-void Ball::sety(double ny)
+void Ball::setY(double ny)
 {
     y = ny;
 }
 
-int Ball::getr() const {
+int Ball::getR() const {
     return r;
 }
 
-void Ball::setr(int nr)
+void Ball::setR(int nr)
 {
     r = nr;
 }
@@ -57,12 +57,12 @@ void Ball::setDirection(int dir)
         direction++;
 }
 
-double Ball::getspeed()
+double Ball::getSpeed()
 {
     return speed;
 }
 
-void Ball::setspeed(double nspeed)
+void Ball::setSpeed(double nspeed)
 {
     speed = nspeed;
 }

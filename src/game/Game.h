@@ -4,33 +4,33 @@
 #include <Adafruit_SH110X.h>
 #include <rom/ets_sys.h>
 
-#include "Joystick.h"
-#include "ball.h"
-#include "Paddle.h"
+#include "interface/Joystick.h"
+#include "game/Ball.h"
+#include "game/Paddle.h"
 
 using namespace std;
 
-class Jeu
+class Game
 {
 protected:
     Adafruit_SH110X &display;
     Paddle p1;
     Hitbox upBorder, downBorder, rightBorder;
     Ball ball;
-    int augmentevitesse;
-    int balleperdu;
+    int increaseSpeed;
+    int lostBallCount;
     bool openField;
 
     hw_timer_t *timer = NULL;
 public:
-    Jeu(Adafruit_SH110X &display, bool openField = false, bool exchanged = false);
+    Game(Adafruit_SH110X &display, bool openField = false, bool exchanged = false);
 
     void stopTimer();
     virtual void reset();
     void move();
     void show(bool time = false);
-    int getballeperdu();
-    virtual void calculeballeperdu(bool time = false);
+    int getLostBallCount();
+    virtual void calculateLostBall(bool time = false);
 };
 
 extern int timerCounter;

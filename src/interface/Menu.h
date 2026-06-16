@@ -12,7 +12,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SH110X.h>
 
-#include "Joystick.h"
+#include "interface/Joystick.h"
 
 using namespace std;
 

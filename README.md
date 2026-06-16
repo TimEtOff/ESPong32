@@ -9,12 +9,12 @@ Pour le faire fonctionner il faut utiliser *Visual Studio Code* avec l'extension
 
 ### Fonctionnalités
 
-- **Joystick**: Gestion des inputs *([Joystick](./src/Joystick.h))*
-- **Menus**: Création et affichage de menus dynamiquement *([Menu](./src/Menu.h))*
-- **Gestion du jeu**: Mouvements du joueur et de la balle *([Jeu](./src/jeu.h), [Ball](./src/ball.h))*
+- **Joystick**: Gestion des inputs *([Joystick](./src/interface/Joystick.h))*
+- **Menus**: Création et affichage de menus dynamiquement *([Menu](./src/interface/Menu.h))*
+- **Gestion du jeu**: Mouvements du joueur et de la balle *([Jeu](./src/game/Game.h), [Ball](./src/game/Ball.h))*
   - Mode infini (solo/multi)
   - Mode duel (multi)
-- **Connexion Bluetooth**: Héberger ou rejoindre une partie entre ESPong32 *([Network](./src/Network.h), [JeuNetwork](./src/jeuNetwork.h))*, transfert de données
+- **Connexion Bluetooth**: Héberger ou rejoindre une partie entre ESPong32 *([Network](./src/network/Network.h), [JeuNetwork](./src/network/GameNetwork.h))*, transfert de données
 
 Bonus:
 

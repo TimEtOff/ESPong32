@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-#include "FeatherShieldPinouts.h"
+#include "interface/FeatherShieldPinouts.h"
 
 #define X_AXIS A2
 #define Y_AXIS A3

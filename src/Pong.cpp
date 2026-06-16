@@ -99,10 +99,12 @@ void loop() {
     network.networkLoop();
   else if (sologame){
     partie.show(true);
+    display.display();
     partie.move();
     partie.calculeballeperdu(true);
     if (partie.getballeperdu() > 0)
       sologame = false;
+    delay(1);
   }
   else {
     if (timerCounter != 0) {

@@ -18,7 +18,10 @@ public:
     void loadP2(const JsonArray &json);
     void show();
     void move();
+    virtual void reset();
     virtual void calculeballeperdu();
+    int getballeperdup2() const;
+    bool isEndless() const;
 
     void getJson(JsonDocument &doc) const;
     void loadPositions(JsonDocument &doc);

@@ -24,8 +24,8 @@ void JeuNetwork::show()
         if (!time) {
             display.setCursor(10, 5);
             display.printf("%d:%d", balleperduep2, balleperdu);
-            display.display();
         }
+        display.display();
     } else {
         display.clearDisplay();
         p1.show(display.width());
@@ -39,7 +39,6 @@ void JeuNetwork::show()
             display.printf("%d:%d", balleperduep2, balleperdu);
         }
         display.display();
-        delay(1);
     }
 }
 
@@ -49,6 +48,12 @@ void JeuNetwork::move()
         Jeu::move();
     else
         p2.move();
+}
+
+void JeuNetwork::reset()
+{
+    Jeu::reset();
+    balleperduep2 = 0;
 }
 
 void JeuNetwork::calculeballeperdu()
@@ -63,21 +68,33 @@ void JeuNetwork::calculeballeperdu()
     }
 }
 
+int JeuNetwork::getballeperdup2() const
+{
+    return balleperduep2;
+}
+
+bool JeuNetwork::isEndless() const
+{
+    return time;
+}
+
 void JeuNetwork::getJson(JsonDocument &doc) const
 {
     if (host) {
+        doc["end"] = false;
+
         doc["timer"] = timerCounter;
-        JsonArray scoreArr = doc["score"].as<JsonArray>();
+        JsonArray scoreArr = doc["score"].to<JsonArray>();
         scoreArr.add(balleperdu);
         scoreArr.add(balleperduep2);
 
-        JsonArray ballArr = doc["ball"].as<JsonArray>();
+        JsonArray ballArr = doc["ball"].to<JsonArray>();
         ball.getJson(ballArr);
 
-        JsonArray p1Arr = doc["p1"].as<JsonArray>();
+        JsonArray p1Arr = doc["p1"].to<JsonArray>();
         p1.getJson(p1Arr);
     } else {
-        JsonArray p2Arr = doc["p2"].as<JsonArray>();
+        JsonArray p2Arr = doc["p2"].to<JsonArray>();
         p2.getJson(p2Arr);
     }
 }

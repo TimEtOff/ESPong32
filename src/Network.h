@@ -40,10 +40,13 @@ private:
     Menu slaveWaitingMenu;
 
     JeuNetwork *partie;
+    int bestTimeMulti;
 
     int waiting = 0;
     String *pairingText = new String("Recherche");
     String *waitingHostText = new String("L'h\x82""bergeur choisit");
+    String *endlessText = new String("Infini");
+    String *duelText = new String("Duel");
 
     esp_spp_sec_t sec_mask = ESP_SPP_SEC_NONE;  // or ESP_SPP_SEC_ENCRYPT|ESP_SPP_SEC_AUTHENTICATE to request pincode confirmation
     esp_spp_role_t role = ESP_SPP_ROLE_SLAVE;   // or ESP_SPP_ROLE_MASTER

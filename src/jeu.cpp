@@ -75,8 +75,6 @@ void Jeu::show(bool time)
         display.setCursor(100, 5);
         display.printf("%d:%d", timerCounter/60, timerCounter % 60);
     }
-    display.display();
-    delay(1);
 }
 
 int Jeu::getballeperdu(){

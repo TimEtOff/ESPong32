@@ -146,8 +146,8 @@ Network::Network(Adafruit_SH110X &display) : display(display), menu(display, Str
     pairingMenu.addOption(pairingText);
     pairingMenu.addOption("Retour", &Network::backToMenu, this);
 
-    masterChoosingMenu.addOption("Infini", &Network::startEndlessGameMaster, this);
-    masterChoosingMenu.addOption("Duel", &Network::startDuelGameMaster, this);
+    masterChoosingMenu.addOption(endlessText, &Network::startEndlessGameMaster, this);
+    masterChoosingMenu.addOption(duelText, &Network::startDuelGameMaster, this);
     masterChoosingMenu.addOption("Retour", &Network::backToMenu, this);
 
     slaveWaitingMenu.addOption(waitingHostText);
@@ -219,10 +219,44 @@ void Network::networkLoop()
             }
 
             partie->calculeballeperdu();
-            // TODO fin de partie
+            if (time) {
+                if (partie->getballeperdu() > 0 || partie->getballeperdup2() > 0) {
+                    this->state = MASTER_MENU;
+                    if (timerCounter > bestTimeMulti)
+                        bestTimeMulti = timerCounter;
+
+                    JsonDocument doc;
+                    doc["end"] = true;
+                    doc["time"] = timerCounter;
+                    String txt;
+                    serializeJson(doc, txt);
+                    SerialBT.println(txt);
+
+                    *endlessText = "Infini (" + String(bestTimeMulti / 60) + ":" + String(bestTimeMulti % 60) + ")";
+                    partie->reset();
+                }
+            } else {
+                if (partie->getballeperdu() >= 10 || partie->getballeperdup2() >= 10) {
+                    this->state = MASTER_MENU;
+
+                    JsonDocument doc;
+                    doc["end"] = true;
+                    JsonArray scoreArr = doc["score"].to<JsonArray>();
+                    scoreArr.add(partie->getballeperdu());
+                    scoreArr.add(partie->getballeperdup2());
+                    String txt;
+                    serializeJson(doc, txt);
+                    SerialBT.println(txt);
+                    
+                    *duelText = "Duel (" + String(scoreArr[1].as<int>()) + " - " + String(scoreArr[0].as<int>()) + ")";
+                    partie->reset();
+                }
+            }
 
             if (!SerialBT.connected())
                 backToMenu();
+            
+            delay(1);
             break;
         case SLAVE_PLAYING:
             partie->show();
@@ -241,7 +275,21 @@ void Network::networkLoop()
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
                 DeserializationError error = deserializeJson(doc, txt);
-                partie->loadPositions(doc);
+
+                if (doc["end"].as<bool>()) {
+                    this->state = SLAVE_WAITING;
+                    if (partie->isEndless()) {
+                        if (doc["time"].as<int>() > bestTimeMulti)
+                            bestTimeMulti = timerCounter;
+                        *endlessText = "Infini (" + String(bestTimeMulti / 60) + ":" + String(bestTimeMulti % 60) + ")";
+                    } else {
+                        JsonArray score = doc["score"].as<JsonArray>();
+                        *duelText = "Duel (" + String(score[1].as<int>()) + " - " + String(score[0].as<int>()) + ")";
+                    }
+                    partie->reset();
+                } else {
+                    partie->loadPositions(doc);
+                }
             }
 
             if (!SerialBT.connected())

@@ -26,7 +26,7 @@ public:
     Jeu(Adafruit_SH110X &display, bool openField = false, bool exchanged = false);
 
     void stopTimer();
-    void reset();
+    virtual void reset();
     void move();
     void show(bool time = false);
     int getballeperdu();

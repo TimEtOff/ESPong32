@@ -45,12 +45,12 @@ void Hitbox::remove(Ball *b)
 
 Hitbox::Hitbox(int x, int y, int w, int h) : x(x), y(y), w(w), h(h) {}
 
-void Hitbox::show(Adafruit_SH110X &display, bool fill)
+void Hitbox::show(Adafruit_SH110X &display, int xoffset, bool fill)
 {
     if (fill)
-        display.fillRect(x, y, w, h, SH110X_WHITE);
+        display.fillRect(x - xoffset, y, w, h, SH110X_WHITE);
     else
-        display.drawRect(x, y, w, h, SH110X_WHITE);
+        display.drawRect(x - xoffset, y, w, h, SH110X_WHITE);
 }
 
 bool Hitbox::collision(Ball *b)

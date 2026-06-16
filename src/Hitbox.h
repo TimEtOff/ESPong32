@@ -32,7 +32,7 @@ public:
 
     Hitbox(int x, int y, int w, int h);
 
-    void show(Adafruit_SH110X &display, bool fill = true);
+    void show(Adafruit_SH110X &display, int xoffset = 0, bool fill = true);
     virtual bool collision(Ball *b);
     virtual void collide(Ball *b); // Updates the ball values (pointers) if there is a collision
 };

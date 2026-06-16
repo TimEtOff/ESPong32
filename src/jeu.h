@@ -12,7 +12,7 @@ using namespace std;
 
 class Jeu
 {
-private:
+protected:
     Adafruit_SH110X &display;
     Paddle p1;
     Hitbox upBorder, downBorder, rightBorder;
@@ -29,7 +29,7 @@ public:
     void move();
     void show(bool time = false);
     int getballeperdu();
-    void calculeballeperdu();
+    virtual void calculeballeperdu();
 };
 
 extern int timerCounter;

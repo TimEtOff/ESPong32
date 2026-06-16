@@ -6,6 +6,7 @@
 #include <BluetoothSerial.h>
 
 #include "Menu.h"
+#include "jeuNetwork.h"
 
 #if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
 #error Bluetooth is not enabled! Please run `make menuconfig` to and enable it
@@ -38,6 +39,8 @@ private:
     Menu masterChoosingMenu;
     Menu slaveWaitingMenu;
 
+    JeuNetwork *partie;
+
     int waiting = 0;
     String *pairingText = new String("Recherche");
     String *waitingHostText = new String("L'h\x82""bergeur choisit");
@@ -51,6 +54,9 @@ private:
     void joinGame();
     void foundMaster();
     void foundSlave();
+    void startEndlessGameMaster();
+    void startDuelGameMaster();
+    void startGameSlave(bool time);
 
     void findDevices();
     void waitAnim(String *str);

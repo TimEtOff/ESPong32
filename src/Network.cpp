@@ -53,6 +53,27 @@ void Network::foundSlave()
     masterChoosingMenu.reset();
 }
 
+void Network::startEndlessGameMaster()
+{
+    this->state = MASTER_PLAYING;
+    partie = new JeuNetwork(display, true, true);
+    masterChoosingMenu.reset();
+}
+
+void Network::startDuelGameMaster()
+{
+    this->state = MASTER_PLAYING;
+    partie = new JeuNetwork(display, true, false);
+    masterChoosingMenu.reset();
+}
+
+void Network::startGameSlave(bool time)
+{
+    this->state = SLAVE_PLAYING;
+    partie = new JeuNetwork(display, false, time);
+    slaveWaitingMenu.reset();
+}
+
 void Network::foundMaster()
 {
     this->state = SLAVE_WAITING;
@@ -111,8 +132,8 @@ Network::Network(Adafruit_SH110X &display) : display(display), menu(display, Str
     pairingMenu.addOption(pairingText);
     pairingMenu.addOption("Retour", &Network::backToMenu, this);
 
-    masterChoosingMenu.addOption("Endless", &Network::backToMenu, this);
-    masterChoosingMenu.addOption("Match", &Network::backToMenu, this);
+    masterChoosingMenu.addOption("Infini", &Network::startEndlessGameMaster, this);
+    masterChoosingMenu.addOption("Duel", &Network::startDuelGameMaster, this);
     masterChoosingMenu.addOption("Retour", &Network::backToMenu, this);
 
     slaveWaitingMenu.addOption(waitingHostText);
@@ -141,7 +162,7 @@ void Network::networkLoop()
         case MASTER_MENU:
             masterChoosingMenu.show();
             if (!SerialBT.connected())
-                backToMenu();
+                backToMenu(); // TODO Display best time infini + delete pointer partie
             break;
         case SLAVE_WAITING:
             *waitingHostText = "Choix";
@@ -149,6 +170,46 @@ void Network::networkLoop()
             slaveWaitingMenu.show();
             if (!SerialBT.connected())
                 backToMenu();
+            break;
+
+        case MASTER_PLAYING:
+            partie->show();
+            // Loads p2 pos
+            if (SerialBT.available()) {
+                JsonDocument doc;
+                String txt;
+                txt = SerialBT.readStringUntil('\n');
+                DeserializationError error = deserializeJson(doc, txt);
+                partie->loadP2(doc["p2"].to<JsonArray>());
+            }
+            partie->move();
+            // Sends positions
+            if (SerialBT.availableForWrite()) {
+                String json;
+                serializeJson(partie->getJson(), json);
+                SerialBT.println(json);
+                Serial.printf("Sent: %s\n", json);
+            }
+            partie->calculeballeperdu();
+            // TODO fin de partie
+            break;
+        case SLAVE_PLAYING:
+            partie->show();
+            partie->move();
+            // Sends p2
+            if (SerialBT.availableForWrite()) {
+                String json;
+                serializeJson(partie->getJson(), json);
+                SerialBT.println(json);
+                Serial.printf("Sent: %s\n", json);
+            }
+            if (SerialBT.available()) {
+                JsonDocument doc;
+                String txt;
+                txt = SerialBT.readStringUntil('\n');
+                DeserializationError error = deserializeJson(doc, txt);
+                partie->loadPositions(doc);
+            }
             break;
         default:
             disable();

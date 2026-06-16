@@ -85,8 +85,8 @@ void Ball::move() {
         reset();*/
 }
 
-void Ball::show() {
-    display.fillCircle(x, y, r, SH110X_WHITE);
+void Ball::show(int xoffset) {
+    display.fillCircle(x - xoffset, y, r, SH110X_WHITE);
 }
 
 void Ball::reset(){
@@ -98,6 +98,15 @@ void Ball::reset(){
         setDirection(0 + (rand() % (int)(75 - 0 + 1)));
     else
         setDirection(285 + (rand() % (int)(360 - 285 + 1)));
+}
+
+JsonArray Ball::getJson() const
+{
+    JsonArray pos;
+    pos.add(x);
+    pos.add(y);
+    pos.add(r);
+    return pos;
 }
 
 void Ball::addHitbox(Hitbox *h)

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <vector>
 #include <Adafruit_SH110X.h>
+#include <ArduinoJson.h>
 
 #include "Hitbox.h"
 
@@ -42,8 +43,10 @@ public:
     void calculateMovement(double *x, double *y);
 
     void move();
-    void show();
+    void show(int xoffset = 0);
     void reset();
+
+    JsonArray getJson() const;
 };
 
 

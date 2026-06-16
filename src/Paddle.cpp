@@ -14,9 +14,9 @@ void Paddle::move()
     }
 }
 
-void Paddle::show()
+void Paddle::show(int xoffset)
 {
-    Hitbox::show(display);
+    Hitbox::show(display, xoffset);
 }
 
 void Paddle::collide(Ball *b)
@@ -59,4 +59,14 @@ void Paddle::collide(Ball *b)
                 break;
         }
     }
+}
+
+JsonArray Paddle::getJson() const
+{
+    JsonArray pos;
+    pos.add(x);
+    pos.add(y);
+    pos.add(w);
+    pos.add(h);
+    return pos;
 }

@@ -2,7 +2,6 @@
 
 bool Hitbox::collisionCheck(Ball *b, int nX, int nY)
 {
-    //Serial.println((nX + b->getr() <= x + w) ? "true" : "false");
     if (nY + b->getr() >= y && 
         nY - b->getr() <= y + h &&
         nX + b->getr() >= x && 

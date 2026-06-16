@@ -58,9 +58,8 @@ void JeuNetwork::calculeballeperdu()
     }
 }
 
-JsonDocument &JeuNetwork::getJson() const
+void JeuNetwork::getJson(JsonDocument &doc) const
 {
-    JsonDocument doc;
     if (host) {
         doc["timer"] = timerCounter;
         JsonArray scoreArr = doc["score"].to<JsonArray>();
@@ -72,13 +71,10 @@ JsonDocument &JeuNetwork::getJson() const
 
         JsonArray p1Arr = doc["p1"].to<JsonArray>();
         p1.getJson(p1Arr);
-        // TODO add score
     } else {
         JsonArray p2Arr = doc["p2"].to<JsonArray>();
         p2.getJson(p2Arr);
     }
-
-    return doc;
 }
 
 void JeuNetwork::loadPositions(JsonDocument &doc)

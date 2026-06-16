@@ -62,9 +62,9 @@ void Network::startEndlessGameMaster()
     JsonDocument doc;
     doc["endless"] = true;
     String txt;
-    txt = serializeJson(doc, txt);
+    serializeJson(doc, txt);
     SerialBT.println(txt);
-    Serial.println(txt);
+    Serial.printf("Start endless: %s\n", txt.c_str());
 }
 
 void Network::startDuelGameMaster()
@@ -76,9 +76,9 @@ void Network::startDuelGameMaster()
     JsonDocument doc;
     doc["endless"] = false;
     String txt;
-    txt = serializeJson(doc, txt);
+    serializeJson(doc, txt);
     SerialBT.println(txt);
-    Serial.println(txt);
+    Serial.printf("Start duel: %s\n", txt);
 }
 
 void Network::startGameSlave(bool time)
@@ -205,7 +205,6 @@ void Network::networkLoop()
                 JsonDocument doc;
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
-                Serial.println(txt);
                 DeserializationError error = deserializeJson(doc, txt);
                 partie->loadP2(doc["p2"].to<JsonArray>());
             }
@@ -213,13 +212,17 @@ void Network::networkLoop()
             // Sends positions
             {
                 String json;
-                serializeJson(partie->getJson(), json);
+                JsonDocument doc;
+                partie->getJson(doc);
+                serializeJson(doc, json);
                 SerialBT.println(json);
-                Serial.printf("Sent: %s\n", json);
             }
 
             partie->calculeballeperdu();
             // TODO fin de partie
+
+            if (!SerialBT.connected())
+                backToMenu();
             break;
         case SLAVE_PLAYING:
             partie->show();
@@ -227,19 +230,22 @@ void Network::networkLoop()
             // Sends p2
             {
                 String json;
-                serializeJson(partie->getJson(), json);
+                JsonDocument doc;
+                partie->getJson(doc);
+                serializeJson(doc, json);
                 SerialBT.println(json);
-                Serial.printf("Sent: %s\n", json);
             }
             
             if (SerialBT.available()) {
                 JsonDocument doc;
                 String txt;
                 txt = SerialBT.readStringUntil('\n');
-                Serial.println(txt);
                 DeserializationError error = deserializeJson(doc, txt);
                 partie->loadPositions(doc);
             }
+
+            if (!SerialBT.connected())
+                backToMenu();
             break;
         default:
             disable();

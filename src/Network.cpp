@@ -58,14 +58,13 @@ void Network::startEndlessGameMaster()
     this->state = MASTER_PLAYING;
     partie = new JeuNetwork(display, true, true);
     masterChoosingMenu.reset();
-    if (SerialBT.availableForWrite()) {
-        JsonDocument doc;
-        doc["endless"] = true;
-        String txt;
-        txt = serializeJson(doc, txt);
-        SerialBT.println(txt);
-        Serial.println(txt);
-    }
+    
+    JsonDocument doc;
+    doc["endless"] = true;
+    String txt;
+    txt = serializeJson(doc, txt);
+    SerialBT.println(txt);
+    Serial.println(txt);
 }
 
 void Network::startDuelGameMaster()
@@ -73,14 +72,13 @@ void Network::startDuelGameMaster()
     this->state = MASTER_PLAYING;
     partie = new JeuNetwork(display, true, false);
     masterChoosingMenu.reset();
-    if (SerialBT.availableForWrite()) {
-        JsonDocument doc;
-        doc["endless"] = false;
-        String txt;
-        txt = serializeJson(doc, txt);
-        SerialBT.println(txt);
-        Serial.println(txt);
-    }
+
+    JsonDocument doc;
+    doc["endless"] = false;
+    String txt;
+    txt = serializeJson(doc, txt);
+    SerialBT.println(txt);
+    Serial.println(txt);
 }
 
 void Network::startGameSlave(bool time)
@@ -203,7 +201,6 @@ void Network::networkLoop()
         case MASTER_PLAYING:
             partie->show();
             // Loads p2 pos
-            Serial.printf("%d - %d\n", SerialBT.available(), SerialBT.availableForWrite());
             if (SerialBT.available()) {
                 JsonDocument doc;
                 String txt;
@@ -214,12 +211,13 @@ void Network::networkLoop()
             }
             partie->move();
             // Sends positions
-            if (SerialBT.availableForWrite()) {
+            {
                 String json;
                 serializeJson(partie->getJson(), json);
                 SerialBT.println(json);
                 Serial.printf("Sent: %s\n", json);
             }
+
             partie->calculeballeperdu();
             // TODO fin de partie
             break;
@@ -227,13 +225,14 @@ void Network::networkLoop()
             partie->show();
             partie->move();
             // Sends p2
-            Serial.printf("%d - %d\n", SerialBT.availableForWrite(), SerialBT.available());
-            if (SerialBT.availableForWrite()) {
+            
+            {
                 String json;
                 serializeJson(partie->getJson(), json);
                 SerialBT.println(json);
                 Serial.printf("Sent: %s\n", json);
             }
+            
             if (SerialBT.available()) {
                 JsonDocument doc;
                 String txt;

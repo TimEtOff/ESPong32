@@ -203,7 +203,7 @@ void Network::networkLoop()
         case MASTER_MENU:
             masterChoosingMenu.show();
             if (!SerialBT.connected())
-                backToMenu(); // TODO Display best time infini + delete pointer partie
+                backToMenu();
             break;
         case SLAVE_WAITING:
             *waitingHostText = "Choix";

@@ -70,7 +70,7 @@ public:
   void reset();
 
   void call(const String &displayName);
-  void call(String *displayName); // TODO Take string value au lieu de pointeur
+  void call(String *displayName);
   void call();
 
   void handleInput();

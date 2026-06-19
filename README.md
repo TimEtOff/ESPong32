@@ -2,7 +2,7 @@
 
 # Pong Réseau (ESPong32)
 
-## [Vidéo de présentation/démo *(EN)*](hhttps://youtu.be/aXgg2W8xsws)
+## [Vidéo de présentation/démo *(EN)*](https://youtu.be/aXgg2W8xsws)
 
 ## Build
 

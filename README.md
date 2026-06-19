@@ -1,12 +1,12 @@
-# SAE 203
+<img src="./ESPong32.png" alt="Logo ESPong32" width="400"></img>
 
-## Pong Réseau (ESPong32)
+# Pong Réseau (ESPong32)
 
-[**Vidéo de présentation/démo *(EN)***](https://youtu.be/dQw4w9WgXcQ)
+## [Vidéo de présentation/démo *(EN)*](hhttps://youtu.be/aXgg2W8xsws)
 
-### Build
+## Build
 
-#### Hardware
+### Hardware
 
 Composants utilisés:
 
@@ -20,7 +20,7 @@ Le Joystick doit être connecté sur le port A2 pour les pins A2 & A3.
 
 ![Pins Connection](PinsConnection.png)
 
-#### Software
+### Software
 
 Ceci est un projet **PlatformIO**, il n'est pas compatible avec Arduino IDE.
 Pour le faire fonctionner il faut utiliser *Visual Studio Code* avec l'extension [PlatformIO](https://marketplace.visualstudio.com/items?itemName=platformio.platformio-ide), et ouvrir le dossier du repo (là où se trouve le fichier `platformio.ini`) en tant que projet.
@@ -36,7 +36,7 @@ Pour compiler et envoyer le code sur l'ESP32, Dans les menus de l'extension Plat
 
 ![PlatformIO Extension](PIO.png)
 
-### Fonctionnalités
+## Fonctionnalités
 
 - **Joystick**: Gestion des inputs *([Joystick](./src/interface/Joystick.h))*
 - **Menus**: Création et affichage de menus dynamiquement *([Menu](./src/interface/Menu.h))*
@@ -51,13 +51,13 @@ Bonus:
 - **Vitesse**: Augmentation de la vitesse et la difficulté en cours de partie
 - *~~**Power-ups**: Option apparition power-ups/malus en jeu~~ (Non réalisé)*
 
-### Diagrammes
+## Diagrammes
 
-#### [Gantt](./gantt.xlsx)
+### [Gantt](./gantt.xlsx)
 
-#### [Trello](https://trello.com/invite/b/6a2bba3cc6b8b598a498382e/ATTI718398037938fed458ba2877b91cdcf1B7063014/pong)
+### [Trello](https://trello.com/invite/b/6a2bba3cc6b8b598a498382e/ATTI718398037938fed458ba2877b91cdcf1B7063014/pong)
 
-#### Menus
+### Menus
 
 ```mermaid
 flowchart TB
@@ -71,7 +71,7 @@ flowchart TB
     waitingHost --> masterMenu
 ```
 
-#### Logique réseau
+### Logique réseau
 
 ```mermaid
 sequenceDiagram

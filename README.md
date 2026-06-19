@@ -14,7 +14,7 @@ Composants utilisés:
 - [Grove Shield for Particle Mesh v1.0](https://www.seeedstudio.com/Grove-Shield-for-Particle-Mesh-p-4080.html?srsltid=AfmBOoq6fRYM-uVsNPEtypN7OboXuRt54pIh2sslskjklKCccd3RHLQa)
 - [Adafruit 128x64 Monochrome OLED FeatherWing SH1107 feather (+ pins)](https://www.adafruit.com/product/6313)
 - [Grove-Thumb Joystick](https://www.seeedstudio.com/Grove-Thumb-Joystick.html)
-- [Smart Pi cover](https://www.adafruit.com/product/2447)
+- [SmartiPi cover](https://www.adafruit.com/product/2447)
 
 Le Joystick doit être connecté sur le port A2 pour les pins A2 & A3.
 

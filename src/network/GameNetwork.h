@@ -9,7 +9,7 @@ class GameNetwork: public Game
 {
 private:
     Paddle p2;
-    int lostBallCountP2;
+    int lostBallCountP2 = 0;
     bool host;
     bool time;
 public:

@@ -22,7 +22,7 @@ void GameNetwork::show()
         p2.show();
         Game::show(time);
         if (!time) {
-            display.setCursor(10, 5);
+            display.setCursor(100, 5);
             display.printf("%d:%d", lostBallCountP2, lostBallCount);
         }
         display.display();
@@ -31,13 +31,11 @@ void GameNetwork::show()
         p1.show(display.width());
         p2.show(display.width());
         ball.show(display.width());
-        if (time) {
-            display.setCursor(10, 5);
-            display.printf("%d:%d", timerCounter/60, timerCounter % 60);
-        } else {
-            display.setCursor(10, 5);
+        display.setCursor(10, 5);
+        if (time)
+            display.printf("%llu:%llu", timerCounter/60, timerCounter % 60);
+        else
             display.printf("%d:%d", lostBallCountP2, lostBallCount);
-        }
         display.display();
     }
 }

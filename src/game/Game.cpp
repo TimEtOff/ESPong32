@@ -15,28 +15,13 @@ Game::Game(Adafruit_SH110X &display, bool openField, bool exchanged):
         ball.addHitbox(&rightBorder);
 }
 
-int timerCounter;
-
-void IRAM_ATTR timerIsr()
-{
-    timerCounter++;
-}
-
-void Game::stopTimer()
-{
-    if (timer != nullptr)
-        timerAlarmDisable(timer);
-}
-
 void Game::reset()
 {
     lostBallCount = 0;
     p1.x = 5;
     p1.y = display.height()/2 - 9;
-    if (timer != nullptr) {
-        timerAlarmDisable(timer);
-        timerCounter = 0;
-    }
+    timerCounter = 0;
+    countTime = false;
 }
 
 void Game::move()
@@ -49,16 +34,7 @@ void Game::move()
 }
 
 void Game::show(bool time)
-{
-    if (timerCounter == 0) {
-        if (timer == nullptr) {
-            timer = timerBegin(0, 80, true); // timer freq = 1MHz (80MHz/80)
-            timerAttachInterrupt(timer, &timerIsr, true);
-            timerAlarmWrite(timer, 1000000, true); // 1 000 000 ticks ~1 sec
-        }
-        timerAlarmEnable(timer);
-    }
-    
+{   
     if(timerCounter>increaseSpeed){
         increaseSpeed = timerCounter;
     }
@@ -73,7 +49,7 @@ void Game::show(bool time)
     ball.show();
     if (time) {
         display.setCursor(100, 5);
-        display.printf("%d:%d", timerCounter/60, timerCounter % 60);
+        display.printf("%llu:%llu", timerCounter/60, timerCounter % 60);
     }
 }
 

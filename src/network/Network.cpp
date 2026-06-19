@@ -8,14 +8,20 @@ void Network::disable()
 
 void Network::backToMenu()
 {
-    if (this->state = MASTER_PAIRING)
-        SerialBT.discoverAsyncStop();
-    if (!SerialBT.isClosed())
-        SerialBT.end();
-    Serial.println("Back to menu");
+    SerialBT.discoverAsyncStop();
+    
+    if (SerialBT.connected()) {
+        SerialBT.disconnect();
+        delay(100);
+    }
+
     pairingMenu.reset();
     masterChoosingMenu.reset();
     slaveWaitingMenu.reset();
+    if (partie != nullptr) {
+        delete partie;
+        partie = nullptr;
+    }
     this->state = MAIN_MENU;
 }
 
@@ -24,12 +30,18 @@ void Network::hostGame()
     this->state = MASTER_PAIRING;
     role = ESP_SPP_ROLE_MASTER;
     SerialBT.begin(MASTERBT_NAME, true);
+    delay(500);
+    
+    SerialBT.discoverClear();
     Serial.println("Starting master discoverAsync...");
     if (SerialBT.discoverAsync([](BTAdvertisedDevice *pDevice) {
         //BTAdvertisedDeviceSet*set = reinterpret_cast<BTAdvertisedDeviceSet*>(pDevice);
         //btDeviceList[pDevice->getAddress()] = * set;
         Serial.printf(">>>>>>>>>>>Found a new device asynchronously: %s\n", pDevice->toString().c_str());
-    })) {} else {
+    })) {
+        Serial.println("Discovery started");
+    } else {
+        // FIXME Hosting always fails if it already hosted once and disconnected. Can only host again after reset
         Serial.println("Error on discoverAsync f.e. not working after a \"connect\"");
     }
     menu.reset();
@@ -40,6 +52,7 @@ void Network::joinGame()
     this->state = SLAVE_PAIRING;
     role = ESP_SPP_ROLE_SLAVE;
     SerialBT.begin(SLAVEBT_NAME);
+    delay(500);  // Wait for Bluetooth to initialize properly
     Serial.println("Started slave bluetooth");
     menu.reset();
 }
@@ -64,7 +77,13 @@ void Network::foundSlave()
 void Network::startEndlessGameMaster()
 {
     this->state = MASTER_PLAYING;
+    if (partie != nullptr) {
+        delete partie;
+        partie = nullptr;
+    }
     partie = new GameNetwork(display, true, true);
+    timerCounter = 0;
+    countTime = true;
     masterChoosingMenu.reset();
     
     JsonDocument doc;
@@ -79,7 +98,13 @@ void Network::startEndlessGameMaster()
 void Network::startDuelGameMaster()
 {
     this->state = MASTER_PLAYING;
+    if (partie != nullptr) {
+        delete partie;
+        partie = nullptr;
+    }
     partie = new GameNetwork(display, true, false);
+    timerCounter = 0;
+    countTime = true;
     masterChoosingMenu.reset();
 
     JsonDocument doc;
@@ -87,13 +112,18 @@ void Network::startDuelGameMaster()
     String txt;
     serializeJson(doc, txt);
     SerialBT.println(txt);
-    Serial.printf("Start duel: %s\n", txt);
+    Serial.printf("Start duel: %s\n", txt.c_str());
 }
 
 void Network::startGameSlave(bool time)
 {
     this->state = SLAVE_PLAYING;
+    if (partie != nullptr) {
+        delete partie;
+        partie = nullptr;
+    }
     partie = new GameNetwork(display, false, time);
+    countTime = false;
     slaveWaitingMenu.reset();
 }
 
@@ -130,6 +160,8 @@ void Network::findDevices()
         if (addr) {
             Serial.printf("connecting to %s - %d\n", addr.toString().c_str(), channel);
             SerialBT.connect(addr, channel, sec_mask, role);
+            SerialBT.discoverAsyncStop();
+            SerialBT.discoverClear();
             foundSlave();
         }
     }
@@ -218,8 +250,10 @@ void Network::networkLoop()
                 Serial.println(txt);
                 DeserializationError error = deserializeJson(doc, txt);
                 bool endless = doc["endless"];
-                if (partie != nullptr)
+                if (partie != nullptr) {
                     delete partie;
+                    partie = nullptr;
+                }
                 partie = new GameNetwork(display, false, endless);
                 this->state = SLAVE_PLAYING;
             }

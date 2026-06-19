@@ -18,14 +18,12 @@ protected:
     Hitbox upBorder, downBorder, rightBorder;
     Ball ball;
     int increaseSpeed;
-    int lostBallCount;
+    int lostBallCount = 0;
     bool openField;
 
-    hw_timer_t *timer = NULL;
 public:
     Game(Adafruit_SH110X &display, bool openField = false, bool exchanged = false);
 
-    void stopTimer();
     virtual void reset();
     void move();
     void show(bool time = false);
@@ -33,7 +31,7 @@ public:
     virtual void calculateLostBall(bool time = false);
 };
 
-extern int timerCounter;
-void IRAM_ATTR timerIsr();
+extern unsigned long long timerCounter;
+extern bool countTime;
 
 #endif

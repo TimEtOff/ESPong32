@@ -46,6 +46,10 @@ using namespace std;
   #define BUTTON_C  5
 #endif
 
+hw_timer_t *timer = nullptr;
+bool countTime = false;
+unsigned long long timerCounter = 0;
+
 Adafruit_SH1107 display = Adafruit_SH1107(64, 128, &Wire);
 Menu menu(display, "Accueil");
 Network network(display);
@@ -54,8 +58,15 @@ String *soloText = new String("Infini");
 int bestSoloTime;
 bool sologame;
 
+void IRAM_ATTR timerIsr()
+{
+  if (countTime)
+    timerCounter++;
+}
+
 void solo() {
   partie.reset();
+  countTime = true;
   sologame = true;
 }
 
@@ -92,6 +103,13 @@ void setup() {
 
   menu.addOption(soloText, solo);
   menu.addOption("R\x82seau", pairFct);
+
+  if (timer == nullptr) {
+    timer = timerBegin(0, 80, true); // timer freq = 1MHz (80MHz/80)
+    timerAttachInterrupt(timer, &timerIsr, true);
+    timerAlarmWrite(timer, 1000000, true); // 1 000 000 ticks ~1 sec
+    timerAlarmEnable(timer);
+  }
 }
 
 void loop() {
@@ -102,13 +120,14 @@ void loop() {
     display.display();
     partie.move();
     partie.calculateLostBall(true);
-    if (partie.getLostBallCount() > 0)
+    if (partie.getLostBallCount() > 0) {
       sologame = false;
+      countTime = false;
+    }
     delay(1);
   }
   else {
-    if (timerCounter != 0) {
-      partie.stopTimer();
+    if (!countTime && timerCounter != 0) {
       if (timerCounter > bestSoloTime)
         bestSoloTime = timerCounter;
       *soloText = "Infini (" + String(bestSoloTime/60) + ":" + (bestSoloTime % 60) + ")";
